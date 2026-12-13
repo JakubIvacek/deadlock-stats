@@ -1,0 +1,7 @@
+node_modules
+dist
+*.local
+.env
+
+# raw API snapshot (24 MB, real player data, regenerable)
+design/data/
