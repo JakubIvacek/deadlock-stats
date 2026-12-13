@@ -145,9 +145,8 @@ Our plan:
 - **Meta pages** (home/tier list, hero, hero items/builds): a small
   server layer calls deadlock-api, merges in the assets, and caches results
   for ~15 min on a CDN, so visitors cost almost no API budget.
-  Hosting is undecided. Candidates: Vercel functions (same as Dota_app;
-  Hobby plan is non-commercial), Cloudflare Workers, or a GitHub Actions cron
-  that writes static JSON.
+  Decided (2026-12-13): Vercel, with `api/dl.ts` as the cached proxy
+  (CDN 15 min, stale-while-revalidate 1 h). Hobby plan is non-commercial.
 - **Player pages**: the browser calls deadlock-api directly, as Dota_app does
   with OpenDota. Each lookup is a small, unique query.
 - **Screens for v1**: home (tier list, patch, leaderboard teaser), hero page,

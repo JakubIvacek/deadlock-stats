@@ -98,7 +98,23 @@ npm run dev            # live data from deadlock-api.com
 npm run dev:fixtures   # offline, from the bundled fixtures
 npm run build          # typecheck (vue-tsc -b) + Vite build
 npm run preview        # local preview of the build
+npm run fixtures:refresh  # download a fresh snapshot and rebuild the fixtures
 ```
+
+In dev and preview, Vite proxies `/api/dl/*` to deadlock-api.com, so the app
+behaves like the deployed version without the CDN cache.
+
+## Deploying
+
+The app deploys to Vercel as is: no API key and no environment variables.
+
+1. Import the GitHub repo at [vercel.com/new](https://vercel.com/new), or run
+   `npx vercel --prod` in the project folder. Vercel picks up `vercel.json`.
+2. Check the proxy: `curl -I https://<your-app>/api/dl/v1/patches` should
+   return 200, and repeating it should show `x-vercel-cache: HIT`.
+
+Optional: set `VITE_META_BASE=https://api.deadlock-api.com` to skip the proxy
+and call the API straight from the browser (for static hosts without functions).
 
 ## Tech stack
 
@@ -106,11 +122,20 @@ npm run preview        # local preview of the build
 - **Data:** [deadlock-api.com](https://api.deadlock-api.com/docs), no API key
 - **Persistence:** in-memory cache, plus localStorage for static assets
   (heroes, items, ranks)
-- **Hosting:** static build with an SPA rewrite (`vercel.json`)
+- **Hosting:** Vercel: static build with an SPA rewrite, plus one function
+  (`api/dl.ts`) that caches stats requests on the CDN
 
 ## Data source and how stats are computed
 
-All requests go through `src/api/`; the UI only sees the domain types in
+All requests go through `src/api/`. Stats requests (patches, analytics, builds,
+leaderboards, assets) go through the cached proxy `api/dl.ts`: the CDN keeps
+each response 15 minutes (assets 24 hours) and serves the old copy while it
+refreshes, so many visitors cost one upstream call. The proxy only forwards
+those routes and known query parameters. Player requests go straight from the
+browser to deadlock-api.com. Data is therefore at most about 15 minutes old,
+with no rebuild needed.
+
+On top of that, the UI only sees the domain types in
 `src/types/deadlock.ts`. The thresholds below live in
 [`src/config.ts`](./src/config.ts), the single source of truth.
 
@@ -144,19 +169,32 @@ All requests go through `src/api/`; the UI only sees the domain types in
 - `src/types/`: domain contract (`deadlock.ts`) and raw API types (`raw.ts`)
 - `src/i18n/`: translations (`locales/en.json`)
 - `src/styles/tokens.css`: design tokens
-- `design/data/`: raw API snapshots the fixtures are built from
+- `api/dl.ts`: Vercel function, cached proxy for stats requests
+- `scripts/`: snapshot download (`fetch-snapshot.mjs`) and fixture build
+  (`make-fixtures.mjs`); the fixture heroes are listed in `fixture-heroes.mjs`
+- `design/data/`: raw API snapshot the fixtures are built from (git-ignored:
+  it contains real player names)
 
 ### Fixtures
 
 Fixtures are trimmed raw API responses, so the real mappers run on them.
-Rebuild them from a snapshot with:
+Refresh them from the live API with:
 
 ```bash
+npm run fixtures:refresh
+```
+
+That downloads a snapshot of the current patch into `design/data/` and rebuilds
+`src/api/fixtures/`. The sample player is kept from the previous snapshot; to
+replace it, run the steps by hand:
+
+```bash
+node scripts/fetch-snapshot.mjs design/data --player <account id>
 node scripts/make-fixtures.mjs design/data src/api/fixtures
 ```
 
 Item, route and build data is bundled for Mo & Krill, Haze, Drifter, Graves,
-Bebop and Venator; other heroes have no item, route or build data in fixture mode.
+Bebop, Venator and Violet; other heroes have no item, route or build data in fixture mode.
 Player names are never written: the sample player is `[PLAYER NAME]`,
 teammates have no profile, leaderboard names are `Player N`, and account IDs
 are fake. Needs Node 22.18 or newer.
@@ -167,9 +205,8 @@ are fake. Needs Node 22.18 or newer.
   friends with one of the API's bots, only matches already stored (unlocked by
   someone else's data) are available, so histories can have gaps. The player
   page shows the tracking status.
-- **No server cache yet:** the browser calls deadlock-api.com directly. A small
-  server layer with a shared cache is planned, so visitors cost the API almost
-  nothing.
+- **Player pages are not cached server-side:** each lookup goes from the
+  browser to deadlock-api.com.
 - **Rate limits:** most analytics routes share a per-IP data budget (measured
   in MB read, not requests) and return 429/503/504 when busy. The app caches
   responses for 5 minutes, limits concurrent requests, retries once on a short
