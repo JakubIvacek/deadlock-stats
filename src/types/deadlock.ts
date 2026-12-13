@@ -1,0 +1,234 @@
+/**
+ * Domain types shared by the data layer (src/api) and the UI (src/views, src/components).
+ *
+ * CONTRACT: the UI only ever sees these shapes. Raw deadlock-api.com response
+ * types live in src/types/raw.ts and never leak past src/api.
+ * Rates are fractions 0..1 (0.4838 = 48.38%). Times are unix seconds unless noted.
+ */
+
+export type Tier = 'S' | 'A' | 'B' | 'C' | 'D'
+
+export interface Hero {
+  id: number
+  name: string
+  /** URL-safe slug, e.g. "mo-and-krill". */
+  slug: string
+  iconUrl: string
+  cardUrl: string
+}
+
+export interface HeroMetaRow {
+  hero: Hero
+  /** 1-based position when sorted by win rate (highest first). */
+  rank: number
+  tier: Tier
+  winRate: number
+  /** Share of matches that include this hero. */
+  pickRate: number
+  matches: number
+  kda: number
+  avgNetWorth: number
+}
+
+export interface Patch {
+  title: string
+  /** ISO date (YYYY-MM-DD) parsed from the patch TITLE, never the forum pub_date. */
+  date: string
+  url: string
+}
+
+export interface LeaderboardEntry {
+  rank: number
+  /** Display name. Show as given; the API only provides possible account ids. */
+  name: string
+  topHeroes: Hero[]
+}
+
+export interface HomeData {
+  patch: Patch
+  /** Most recent first. */
+  patches: Patch[]
+  /** Days between patch.date and now. */
+  patchAgeDays: number
+  /** Sum of hero appearances this patch (as returned by hero-stats). */
+  totalHeroMatches: number
+  /** Sorted by win rate, highest first. Only heroes meeting MIN_HERO_MATCHES. */
+  heroes: HeroMetaRow[]
+  leaderboard: LeaderboardEntry[]
+  leaderboardRegion: LeaderboardRegion
+  /** Parts that failed to load and were replaced by empty data. */
+  degraded: 'leaderboard'[]
+}
+
+export type LeaderboardRegion = 'Europe' | 'NAmerica' | 'SAmerica' | 'Asia' | 'Oceania'
+
+export type ItemSlot = 'weapon' | 'vitality' | 'spirit'
+
+export interface Item {
+  id: number
+  name: string
+  slot: ItemSlot
+  /** 1..4 */
+  tier: number
+  cost: number
+  imageUrl: string
+}
+
+/**
+ * core: pickRate >= CORE_ITEM_PICK; situational: MIN_ITEM_PICK <= pickRate < CORE_ITEM_PICK.
+ * Items under MIN_ITEM_PICK are not ItemStats; they are listed by name in HeroPageData.hiddenItems.
+ */
+export type ItemClass = 'core' | 'situational'
+
+export interface ItemStat {
+  item: Item
+  winRate: number
+  /** Share of this hero's matches where the item was bought. */
+  pickRate: number
+  matches: number
+  avgBuyMinute: number
+  class: ItemClass
+}
+
+export interface Ability {
+  id: number
+  name: string
+  imageUrl: string
+}
+
+export interface AbilityRoute {
+  /** Upgrade order, one entry per point spent (first 16). */
+  steps: Ability[]
+  winRate: number
+  matches: number
+}
+
+/** `winRate` is always from the viewed hero's perspective. */
+export interface HeroPairStat {
+  other: Hero
+  winRate: number
+  matches: number
+}
+
+export interface CommunityBuild {
+  id: number
+  name: string
+  favorites: number
+  /** null when the API does not report it. */
+  weeklyFavorites: number | null
+  /** unix seconds */
+  updatedAt: number
+  version: number
+  /** Category / section names of the build (not raw tag ids). */
+  sections: string[]
+}
+
+export interface HeroPageData {
+  meta: HeroMetaRow
+  /** Hero's own abilities (4), for labels. */
+  abilities: Ability[]
+  /** core + situational, sorted by pickRate desc. */
+  items: ItemStat[]
+  hiddenItems: { name: string; pickRate: number }[]
+  /** Sorted by matches desc; routes[0] = default (most played). Only routes >= MIN_PAIR_MATCHES. */
+  routes: AbilityRoute[]
+  /** Hero's worst matchups (lowest winRate first). >= MIN_PAIR_MATCHES. */
+  counters: HeroPairStat[]
+  /** Hero's best matchups (highest winRate first). >= MIN_PAIR_MATCHES. */
+  favorable: HeroPairStat[]
+  /** Best teammates (highest duo winRate first). >= MIN_PAIR_MATCHES. */
+  synergies: HeroPairStat[]
+  builds: CommunityBuild[]
+  /** Number of heroes ranked by win rate (those with >= MIN_HERO_MATCHES): the N in "#k of N". */
+  /** Points per route compared (routes shorter than this are excluded). */
+  routeLength: number
+  /**
+   * Baseline for routes: pooled win rate of ALL ability-order rows at routeLength points
+   * (not just the kept routes), how many matches that is, and the share of the hero's matches it covers.
+   * Route win rates should be shown relative to baseline.winRate.
+   */
+  routeBaseline: { winRate: number; matches: number; share: number }
+  rankedHeroCount: number
+  /** Names of heroes dropped from matchups / synergies for having < MIN_PAIR_MATCHES. */
+  hiddenPairs: { matchups: string[]; synergies: string[] }
+  /** Parts that failed to load and were replaced by empty data (UI shows "couldn't load", not "none"). */
+  degraded: ('counters' | 'synergies' | 'builds')[]
+}
+
+export interface Rank {
+  /** 0..11 */
+  tier: number
+  /** 1..6 (0 for unranked tiers) */
+  subrank: number
+  name: string
+  imageUrl: string | null
+}
+
+export interface PlayerMatch {
+  matchId: number
+  startTime: number
+  hero: Hero
+  kills: number
+  deaths: number
+  assists: number
+  netWorth: number
+  lastHits: number
+  heroLevel: number
+  durationS: number
+  won: boolean
+  /** Decoded from ranked_display_badge; null when absent. */
+  rank: Rank | null
+}
+
+export interface PlayerHeroStat {
+  hero: Hero
+  matches: number
+  wins: number
+  kills: number
+  deaths: number
+  assists: number
+  lastPlayed: number
+}
+
+export interface Teammate {
+  accountId: number
+  /** Steam persona name when known, else null (UI shows a fallback). */
+  name: string | null
+  matches: number
+  wins: number
+}
+
+export interface PlayerProfile {
+  accountId: number
+  name: string
+  avatarUrl: string | null
+  rank: Rank | null
+  /** Most recent first. */
+  matches: PlayerMatch[]
+  /** Sorted by matches desc. */
+  heroStats: PlayerHeroStat[]
+  /** Sorted by matches desc, matches >= MIN_TEAMMATE_MATCHES. */
+  teammates: Teammate[]
+  /** Whether deadlock-api actively tracks this account (complete history); null = unknown. */
+  tracked: boolean | null
+  /** Parts that failed to load and were replaced by empty/null data. */
+  degraded: ('heroStats' | 'rank' | 'teammates' | 'profile' | 'tracked')[]
+}
+
+export interface PlayerSearchResult {
+  accountId: number
+  name: string
+  avatarUrl: string | null
+}
+
+/** Thrown by src/api for any failed request. `retryAfterS` set on 429/503/504. */
+export class ApiError extends Error {
+  readonly status: number
+  readonly retryAfterS: number | null
+  constructor(message: string, status: number, retryAfterS: number | null = null) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.retryAfterS = retryAfterS
+  }
+}
