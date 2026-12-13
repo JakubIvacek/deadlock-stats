@@ -1,5 +1,12 @@
 /** Single source of truth for data-honesty thresholds (shown on the pages that use them). */
 export const API_BASE = 'https://api.deadlock-api.com'
+/**
+ * Meta routes (patches, analytics, builds, leaderboards, assets) go through our cached
+ * proxy (api/dl.ts on Vercel, the Vite proxy in dev). Set VITE_META_BASE to API_BASE to bypass it.
+ */
+export const META_BASE: string = import.meta.env.VITE_META_BASE ?? '/api/dl'
+/** Must stay in sync with the allowlist in api/dl.ts. */
+export const META_ROUTE = /^\/v1\/(patches|builds|assets\/|leaderboard\/|analytics\/)/
 
 /** Heroes need this many matches this patch to appear in callouts / tier list. */
 export const MIN_HERO_MATCHES = 100_000

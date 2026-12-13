@@ -1,4 +1,4 @@
-import { API_BASE, DATA_MODE } from '../config'
+import { API_BASE, DATA_MODE, META_BASE, META_ROUTE } from '../config'
 import { ApiError } from '../types/deadlock'
 import {
   ASSET_TTL_MS,
@@ -89,7 +89,7 @@ async function toApiError(res: Response, path: string): Promise<ApiError> {
 }
 
 async function requestLive<T>(path: string): Promise<T> {
-  const url = `${API_BASE}${path}`
+  const url = `${META_ROUTE.test(path) ? META_BASE : API_BASE}${path}`
   return withSlot(async () => {
     let res = await fetchOnce(url)
     if (!res.ok && RETRY_STATUSES.has(res.status)) {
