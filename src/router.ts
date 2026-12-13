@@ -1,0 +1,20 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+/** Route map (owned by the UI coder; paths are part of the contract). */
+export const router = createRouter({
+  history: createWebHistory(),
+  scrollBehavior: (to, _from, saved) => {
+    if (saved) return saved
+    if (to.hash) return { el: to.hash, top: 12 }
+    return { top: 0 }
+  },
+  routes: [
+    { path: '/', name: 'home', component: () => import('./views/HomeView.vue') },
+    { path: '/heroes/:slug', name: 'hero', component: () => import('./views/HeroView.vue') },
+    { path: '/heroes/:slug/items', name: 'hero-items', component: () => import('./views/HeroItemsView.vue') },
+    { path: '/leaderboard', name: 'leaderboard', component: () => import('./views/LeaderboardView.vue') },
+    { path: '/players/:accountId', name: 'player', component: () => import('./views/PlayerView.vue') },
+    { path: '/search', name: 'search', component: () => import('./views/SearchView.vue') },
+    { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./views/NotFoundView.vue') },
+  ],
+})

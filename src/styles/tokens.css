@@ -1,0 +1,23 @@
+/* Terminal Deco design tokens. Brass is the only accent; verdigris marks positive deltas only. */
+:root {
+  --pg: #0c0d10;
+  --panel: #14151a;
+  --panel2: #1b1c22;
+  --line: #2a2b31;
+  --rule: #5e4e2e;
+  --rule-inner: #3a311f;
+  --row: #202127;
+  --text: #ede7d8;
+  --muted: #a8a090;
+  --brass: #cdaa62;
+  --brass-hi: #e8cd8e;
+  --verdigris: #5db39b;
+  --bar: #5a5648;
+
+  --font-ui: 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-display: 'Limelight', serif;
+
+  --page-max: 1400px;
+  --page-pad: 20px;
+}
