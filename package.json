@@ -8,7 +8,8 @@
     "dev": "vite",
     "dev:fixtures": "VITE_DATA=fixtures vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "fixtures:refresh": "node scripts/fetch-snapshot.mjs design/data && node scripts/make-fixtures.mjs design/data src/api/fixtures"
   },
   "dependencies": {
     "vue": "^3.5.39",

@@ -13,6 +13,7 @@
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { trimHeroes, trimItems, trimRanks } from '../src/api/trim.ts'
+import { FIXTURE_HEROES as HEROES } from './fixture-heroes.mjs'
 
 const [dataDir, outDir] = process.argv.slice(2)
 if (!dataDir || !outDir) {
@@ -20,8 +21,6 @@ if (!dataDir || !outDir) {
   process.exit(1)
 }
 
-/** Heroes with item, route and build fixtures: [snapshot file prefix, hero id]. */
-const HEROES = [['mk', 18], ['haze', 13], ['drifter', 64], ['graves', 76], ['bebop', 15], ['venator', 65]]
 const LEADERBOARD_FILES = { Europe: 'eu', NAmerica: 'namerica', SAmerica: 'samerica', Asia: 'asia', Oceania: 'oceania' }
 const LEADERBOARD_SHOWN = 100
 const PAIR_FLOOR = 5000 // keep some rows under MIN_PAIR_MATCHES so the mapper filter is exercised
