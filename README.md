@@ -1,0 +1,187 @@
+<p align="center">
+  <img src="public/favicon.svg" alt="Deadlock Stats logo" width="96">
+</p>
+
+<h1 align="center">Deadlock Stats</h1>
+
+<p align="center">
+  An unofficial Deadlock stats site: hero tier list, per-hero items, ability routes, matchups, community builds, regional leaderboards and player profiles, straight from the free deadlock-api.com API.
+</p>
+
+<p align="center">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-2b2e33?style=flat-square">
+  <img alt="Vue 3" src="https://img.shields.io/badge/Vue-3-42b883?style=flat-square&logo=vuedotjs&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
+  <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-brightgreen?style=flat-square"></a>
+</p>
+
+---
+
+## What is this
+
+A clear look at
+which heroes are winning this patch, what to build on them, and how a given
+player has been doing. The visual style is "Terminal Deco": ink background,
+brass accents, mono numbers.
+
+It is **frontend-only**. There is no backend of my own, and none of the data is
+mine: it is Valve's game data, collected and served by the community project
+[deadlock-api.com](https://deadlock-api.com). Valve has no official Steam Web
+API for Deadlock. Field notes on that API are in
+[DEADLOCK_API_NOTES.md](./DEADLOCK_API_NOTES.md).
+
+## Screenshots
+
+Taken in fixture mode (`npm run dev:fixtures`), so the player page shows an
+anonymized sample account.
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home: patch summary, win and pick leaders, tier list" width="100%">
+  <br><em>Home: current patch, win and pick leaders, tier list, leaderboard teaser</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="Hero page" width="100%">
+  <br><em>Hero page: ability routes, matchups, synergies, community builds</em>
+</p>
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/items.png" alt="Hero items page"><br>
+      <em>Items: pick rate and win rate per item, core vs situational</em>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/leaderboard.png" alt="Regional leaderboard"><br>
+      <em>Leaderboard: top 100 per region with top heroes</em>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/player.png" alt="Player profile (anonymized fixture)"><br>
+      <em>Player: recent matches, hero stats, teammates</em>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/phone-home.png" alt="Home on a 390px phone" width="260"><br>
+      <em>Phone layout: tables turn into two-line cards</em>
+    </td>
+  </tr>
+</table>
+
+## Features
+
+- **Home**: current patch (dated from the patch title), win and pick leaders,
+  a "worth a look" sleeper and long-odds hero, a sortable tier list of every
+  hero with enough matches, a leaderboard teaser and recent patches.
+- **Hero page** (`/heroes/:slug`): rank and tier, ability upgrade routes
+  compared against a baseline, worst and best matchups, best teammates, and
+  top community builds.
+- **Hero items** (`/heroes/:slug/items`): items split into core and
+  situational by pick rate, with win rate and average buy time; rarely bought
+  items are listed by name only.
+- **Leaderboard** (`/leaderboard`): top 100 for Europe, North America, South
+  America, Asia and Oceania, with each player's top heroes. Names are the public
+  display names the API returns, shown as given.
+- **Player profile** (`/players/:accountId`): rank, recent matches with form,
+  per-hero stats, frequent teammates and whether the account is tracked.
+  Search by name, account ID, SteamID64 or profile URL.
+- **Honest about data**: every threshold is shown where it applies, and parts
+  that fail to load say so instead of showing up as empty.
+- **Fixture mode**: runs fully offline on a bundled data snapshot.
+
+## Getting started
+
+```bash
+npm install
+npm run dev            # live data from deadlock-api.com
+npm run dev:fixtures   # offline, from the bundled fixtures
+npm run build          # typecheck (vue-tsc -b) + Vite build
+npm run preview        # local preview of the build
+```
+
+## Tech stack
+
+- **Frontend:** Vue 3 + Vite + TypeScript, vue-router, vue-i18n (English)
+- **Data:** [deadlock-api.com](https://api.deadlock-api.com/docs), no API key
+- **Persistence:** in-memory cache, plus localStorage for static assets
+  (heroes, items, ranks)
+- **Hosting:** static build with an SPA rewrite (`vercel.json`)
+
+## Data source and how stats are computed
+
+All requests go through `src/api/`; the UI only sees the domain types in
+`src/types/deadlock.ts`. The thresholds below live in
+[`src/config.ts`](./src/config.ts), the single source of truth.
+
+- **Current patch:** the date is parsed from the patch *title*, never the forum
+  post date. Every analytics query uses it as `min_unix_timestamp`.
+- **Rates** are computed in the app from the API's totals (wins, losses,
+  matches).
+- **Tier list:** heroes need `MIN_HERO_MATCHES` (100,000) matches this patch.
+  Tiers by win rate: S at 54% or more, A 52%, B 50%, C 48%, otherwise D
+  (`TIER_CUTS`).
+- **Matchups, synergies and ability routes** need `MIN_PAIR_MATCHES` (10,000)
+  matches. Rows below it are dropped, and the page names the heroes that were
+  hidden.
+- **Items:** under `MIN_ITEM_PICK` (5%) an item is listed by name only; at
+  `CORE_ITEM_PICK` (20%) or above it is "core", in between "situational".
+- **Ability routes** are compared at full length (the first 16 upgrade points).
+  Their win rates are shown relative to a baseline: the pooled win rate of all
+  routes of that length, with how much of the hero's matches it covers.
+- **Teammates** need `MIN_TEAMMATE_MATCHES` (10) shared matches.
+
+## Project structure
+
+- `src/views/`: pages (Home, Hero, HeroItems, Leaderboard, Player, Search,
+  NotFound)
+- `src/components/`: shared components, plus `home/`, `hero/`, `player/` and
+  `leaderboard/` groups
+- `src/composables/`: `useAsync`, `useHeroPage`, `useHomeData`, `useSort`
+- `src/api/`: the only data module the UI imports (`index.ts`), HTTP client
+  with cache and retry (`client.ts`, `cache.ts`), mapping from raw responses to
+  domain types (`mappers.ts`), offline `fixtures/`
+- `src/types/`: domain contract (`deadlock.ts`) and raw API types (`raw.ts`)
+- `src/i18n/`: translations (`locales/en.json`)
+- `src/styles/tokens.css`: design tokens
+- `design/data/`: raw API snapshots the fixtures are built from
+
+### Fixtures
+
+Fixtures are trimmed raw API responses, so the real mappers run on them.
+Rebuild them from a snapshot with:
+
+```bash
+node scripts/make-fixtures.mjs design/data src/api/fixtures
+```
+
+Item, route and build data is bundled for Mo & Krill, Haze, Drifter, Graves,
+Bebop and Venator; other heroes have no item, route or build data in fixture mode.
+Player names are never written: the sample player is `[PLAYER NAME]`,
+teammates have no profile, leaderboard names are `Player N`, and account IDs
+are fake. Needs Node 22.18 or newer.
+
+## Known limits
+
+- **Coverage:** not every player's matches are tracked. Unless the account is
+  friends with one of the API's bots, only matches already stored (unlocked by
+  someone else's data) are available, so histories can have gaps. The player
+  page shows the tracking status.
+- **No server cache yet:** the browser calls deadlock-api.com directly. A small
+  server layer with a shared cache is planned, so visitors cost the API almost
+  nothing.
+- **Rate limits:** most analytics routes share a per-IP data budget (measured
+  in MB read, not requests) and return 429/503/504 when busy. The app caches
+  responses for 5 minutes, limits concurrent requests, retries once on a short
+  `Retry-After`, and shows the wait time otherwise.
+- **Leaderboards** give display names and possible account IDs, not one
+  definite ID, so names are not linked to profiles.
+
+## Disclaimer
+
+Not affiliated with Valve. Data: [deadlock-api.com](https://deadlock-api.com).
+Deadlock is a trademark of Valve Corporation.
+
+## License
+
+[MIT](./LICENSE)
