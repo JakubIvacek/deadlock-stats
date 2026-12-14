@@ -35,7 +35,7 @@ export interface Patch {
   /** ISO date (YYYY-MM-DD): from the TITLE when it has one, else the Steam post date. Never the forum pub_date. */
   date: string
   url: string
-  /** "Minor Update" hotfixes: shown in the list, but they do not start a new stats window. */
+  /** Hotfixes ("Minor Update") and Steam event/news posts: listed, but they never start a new stats window. */
   minor: boolean
 }
 

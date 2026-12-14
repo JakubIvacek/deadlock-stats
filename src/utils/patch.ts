@@ -30,7 +30,7 @@ export function daysSince(date: string, nowMs: number = Date.now()): number {
   return Math.max(0, Math.floor((nowMs - isoDateToUnix(date) * 1000) / DAY_MS))
 }
 
-/** Steam news posts that are game updates ("Halloween 2026 + Gameplay Update", "Minor Update - 11-30-2026"). */
+/** Steam posts titled like a gameplay update ("Halloween 2026 + Gameplay Update"). Others are events/news. */
 const UPDATE_TITLE = /update/i
 const MINOR_TITLE = /minor/i
 /** The API's analytics default: the last 30 days. */
@@ -43,18 +43,22 @@ interface RawPatchLike {
   source?: string
 }
 
+const isMinor = (p: RawPatchLike): boolean =>
+  MINOR_TITLE.test(p.title) || (p.source === 'steam' && !UPDATE_TITLE.test(p.title))
+
 /** Patch date: the TITLE date when present; else the Steam post date (forum dates are unreliable reposts). */
 function patchDate(p: RawPatchLike): string | null {
   const fromTitle = parsePatchTitleDate(p.title)
   if (fromTitle) return fromTitle
-  if (p.source !== 'steam' || !UPDATE_TITLE.test(p.title) || !p.pub_date) return null
+  if (p.source !== 'steam' || !p.pub_date) return null
   const ms = Date.parse(p.pub_date)
   return Number.isNaN(ms) ? null : new Date(ms).toISOString().slice(0, 10)
 }
 
 /**
  * Newest patch first. Accepts /v1/patches (forum only) and /v2/patches (forum + Steam news).
- * Steam posts that are not updates (news, events) are dropped, as are entries without a date.
+ * Every Steam post is listed (events like "Holiday Greetings from NYC" included); entries without a date are dropped.
+ * Minor updates and Steam posts not titled as an update count as `minor`: they never start a stats window.
  * The same date from both sources is kept once (forum first: it links the full notes).
  */
 export function sortPatches(raw: readonly RawPatchLike[]): Patch[] {
@@ -62,7 +66,7 @@ export function sortPatches(raw: readonly RawPatchLike[]): Patch[] {
   return raw
     .flatMap((p) => {
       const date = patchDate(p)
-      return date ? [{ title: p.title.trim(), date, url: p.link ?? '', minor: MINOR_TITLE.test(p.title), forum: p.source !== 'steam' }] : []
+      return date ? [{ title: p.title.trim(), date, url: p.link ?? '', minor: isMinor(p), forum: p.source !== 'steam' }] : []
     })
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : Number(b.forum) - Number(a.forum)))
     .filter((p) => {
