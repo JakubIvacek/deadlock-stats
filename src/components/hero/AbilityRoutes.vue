@@ -7,6 +7,7 @@ import { deltaVs, num, pct } from '../../utils/format'
 import Chips from '../Chips.vue'
 import EmptyState from '../EmptyState.vue'
 import Panel from '../Panel.vue'
+import AbilityTip from '../tooltip/AbilityTip.vue'
 
 const props = defineProps<{ routes: AbilityRoute[]; abilities: Ability[]; routeLength: number; baseline: { winRate: number; matches: number; share: number } }>()
 const { t } = useI18n()
@@ -72,7 +73,7 @@ const legend = computed(() => rows.value.map((a) => `${abbr.value.get(a.id)} ${a
           <tbody>
             <tr v-for="row in cells" :key="row.ab.id">
               <th scope="row" class="rh ab">
-                <span class="nm"><img :src="row.ab.imageUrl" alt="" width="22" height="22" /><span class="full">{{ row.ab.name }}</span><span class="short" aria-hidden="true">{{ abbr.get(row.ab.id) }}</span></span>
+                <AbilityTip :ability="row.ab"><span class="nm"><img :src="row.ab.imageUrl" alt="" width="22" height="22" /><span class="full">{{ row.ab.name }}</span><span class="short" aria-hidden="true">{{ abbr.get(row.ab.id) }}</span></span></AbilityTip>
               </th>
               <td v-for="(c, i) in row.cells" :key="i" class="m step">
                 <span v-if="c" class="on">{{ c }}</span>

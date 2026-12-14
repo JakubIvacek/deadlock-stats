@@ -1,0 +1,107 @@
+/* Shared look of the item and ability tooltip cards (imported scoped by both). */
+.tc {
+  --tint: var(--brass);
+  --tint-bg: color-mix(in srgb, var(--brass) 16%, var(--panel));
+  --body: #cfc9ba;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.6), inset 0 0 0 1px var(--rule-inner);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+}
+.hd {
+  padding: 10px 14px 9px;
+  background: linear-gradient(180deg, var(--tint-bg), color-mix(in srgb, var(--tint-bg) 55%, var(--panel)));
+  border-bottom: 2px solid var(--tint);
+}
+.nm {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+/* strip of small "value label" pairs (item innate stats, ability chips) */
+.strip {
+  margin: 0;
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  background: var(--panel2);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.strip b {
+  color: var(--text);
+  font-weight: 500;
+}
+.cap {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.txt {
+  margin: 0;
+  padding: 9px 14px 4px;
+  color: var(--body);
+}
+.none {
+  padding-bottom: 10px;
+  color: var(--muted);
+}
+.hl {
+  color: var(--text);
+  font-weight: 600;
+}
+.boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px 11px;
+}
+.box {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 9px;
+  min-width: 64px;
+  border: 1px solid var(--line);
+  background: var(--row);
+}
+.box .v {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+.box .l {
+  font-size: 12px;
+  color: var(--muted);
+}
+.box.key {
+  border-color: color-mix(in srgb, var(--key) 45%, var(--line));
+  background: color-mix(in srgb, var(--key-bg) 70%, var(--panel));
+}
+.box.key .v {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--key);
+}
+.box.key .l {
+  color: var(--body);
+}
+.tc > :last-child {
+  border-bottom: none;
+}

@@ -11,6 +11,7 @@ import Callout from '../components/Callout.vue'
 import DegradedNote from '../components/DegradedNote.vue'
 import CalloutRow from '../components/CalloutRow.vue'
 import ItemIcon from '../components/ItemIcon.vue'
+import ItemTip from '../components/tooltip/ItemTip.vue'
 import NotFoundPanel from '../components/NotFoundPanel.vue'
 import Panel from '../components/Panel.vue'
 import PickBar from '../components/PickBar.vue'
@@ -94,7 +95,7 @@ const callouts = computed(() => {
               </thead>
               <tbody>
                 <tr v-for="i in core" :key="i.item.id">
-                  <th scope="row" class="rh"><span class="nm"><ItemIcon :item="i.item" />{{ i.item.name }}</span></th>
+                  <th scope="row" class="rh"><ItemTip :item="i.item" :stat="i"><span class="nm"><ItemIcon :item="i.item" />{{ i.item.name }}</span></ItemTip></th>
                   <td class="n"><BarValue>{{ pct(i.pickRate, 1) }}<PickBar :frac="i.pickRate / maxPick" /></BarValue></td>
                   <td class="n">{{ pct(i.winRate, 2) }}</td>
                   <td class="n x" :data-l="t('items.cols.matches')">{{ num(i.matches) }}</td>

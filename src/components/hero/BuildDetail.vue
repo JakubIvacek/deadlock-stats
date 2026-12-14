@@ -2,6 +2,7 @@
 import { onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { CommunityBuild } from '../../types/deadlock'
+import ItemTip from '../tooltip/ItemTip.vue'
 
 const props = defineProps<{ build: CommunityBuild }>()
 const { t } = useI18n()
@@ -39,8 +40,9 @@ onBeforeUnmount(() => clearTimeout(timer))
         <p v-if="c.description" class="cd">{{ c.description }}</p>
         <ul class="its">
           <li v-for="(it, j) in c.items" :key="`${it.id}-${j}`" class="it">
-            <img :src="it.imageUrl" alt="" width="28" height="28" loading="lazy" />
-            <span class="in">{{ it.name }}</span>
+            <ItemTip :item="it">
+              <span class="tn"><img :src="it.imageUrl" alt="" width="28" height="28" loading="lazy" /><span class="in">{{ it.name }}</span></span>
+            </ItemTip>
           </li>
         </ul>
       </section>
@@ -138,9 +140,18 @@ onBeforeUnmount(() => clearTimeout(timer))
   gap: 8px;
   min-width: 0;
 }
+.tn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
 .it img {
   flex: none;
   border-left: 2px solid var(--line);
+}
+.it :deep(.tip-trigger) {
+  min-width: 0;
 }
 .in {
   font-size: 13px;

@@ -3,6 +3,8 @@
  * Never imported by UI code. Asset types are the TRIMMED forms produced by src/api/trim.ts.
  */
 
+import type { AbilityTip, TipSection } from './deadlock'
+
 export interface RawHero {
   id: number
   name: string
@@ -33,6 +35,15 @@ export interface RawItem {
   item_tier?: number
   cost?: number
   shopable?: boolean
+  /** Trimmed tooltip data (upgrade items only). `up` = ids of items that list this one as a component. */
+  tip?: RawItemTip
+  /** Trimmed ability tooltip data (ability entries only). */
+  abilityTip?: AbilityTip
+}
+
+export interface RawItemTip {
+  sections: TipSection[]
+  up: number[]
 }
 
 export interface RawRank {

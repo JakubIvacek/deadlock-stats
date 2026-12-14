@@ -7,6 +7,7 @@ import { num, pct } from '../../utils/format'
 import BarValue from '../BarValue.vue'
 import EmptyState from '../EmptyState.vue'
 import ItemIcon from '../ItemIcon.vue'
+import ItemTip from '../tooltip/ItemTip.vue'
 import PickBar from '../PickBar.vue'
 import SortHeader from '../SortHeader.vue'
 import SortSelect from '../SortSelect.vue'
@@ -51,7 +52,7 @@ const BUY_SCALE_MIN = 40
         </thead>
         <tbody>
           <tr v-for="i in sorted" :key="i.item.id">
-            <th scope="row" class="rh"><span class="nm"><ItemIcon :item="i.item" />{{ i.item.name }}</span></th>
+            <th scope="row" class="rh"><ItemTip :item="i.item" :stat="i"><span class="nm"><ItemIcon :item="i.item" />{{ i.item.name }}</span></ItemTip></th>
             <td class="n"><BarValue>{{ pct(i.winRate, 2) }}<WinBar :rate="i.winRate" /></BarValue></td>
             <td class="n x" :data-l="t('items.cols.matches')">{{ num(i.matches) }}</td>
             <td class="n x" :data-l="t('items.cols.pickRate')"><BarValue>{{ pct(i.pickRate, 1) }}<PickBar :frac="i.pickRate / maxPick" /></BarValue></td>

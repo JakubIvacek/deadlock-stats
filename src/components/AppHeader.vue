@@ -80,6 +80,8 @@ watch(
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 20px;
+  /* same space above and below so the search box sits vertically centered */
+  padding-top: 6px;
   padding-bottom: 6px;
 }
 .brand {

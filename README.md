@@ -9,12 +9,14 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-2b2e33?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.2.0-2b2e33?style=flat-square">
   <img alt="Vue 3" src="https://img.shields.io/badge/Vue-3-42b883?style=flat-square&logo=vuedotjs&logoColor=white">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-brightgreen?style=flat-square"></a>
 </p>
+
+<p align="center"><a href="https://deadlock-stats-bykeno.vercel.app"><img src="./public/og.png" alt="Deadlock Stats: hero tier list, item builds and player profiles" width="840"></a></p>
 
 <p align="center"><a href="https://deadlock-stats-bykeno.vercel.app"><strong>Live: deadlock-stats-bykeno.vercel.app</strong></a></p>
 
@@ -81,7 +83,13 @@ anonymized sample account.
   top community builds.
 - **Hero items** (`/heroes/:slug/items`): items split into core and
   situational by pick rate, with win rate and average buy time; rarely bought
-  items are listed by name only.
+  items are listed by name only. Community builds come as "Recently updated"
+  and "All time" lists; open a build to see its sections, items, description
+  and in-game build ID.
+- **In-game style tooltips**: hover, focus or tap any item or ability for its
+  card: cost or cooldown, description with highlighted terms, stats, item
+  upgrades, ability upgrade tiers (1, 2 and 5 points) and, in the item tables,
+  how often this hero buys it.
 - **Leaderboard** (`/leaderboard`): top 100 for Europe, North America, South
   America, Asia and Oceania, with each player's top heroes. Names are the public
   display names the API returns, shown as given.

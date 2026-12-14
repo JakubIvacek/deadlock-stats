@@ -1,4 +1,4 @@
-import type { Ability, Hero, Item, ItemSlot } from '../types/deadlock'
+import type { Ability, Hero, Item, ItemSlot, ItemTip } from '../types/deadlock'
 import type { RawHero, RawItem, RawRank } from '../types/raw'
 import { slugify } from '../utils/slug'
 import { ASSET_TTL_MS } from './cache'
@@ -35,7 +35,13 @@ export function mapHero(h: RawHero): Hero {
   return { id: h.id, name: h.name, slug: slugify(h.name), iconUrl: icon, cardUrl: card }
 }
 
-export function mapItem(i: RawItem): Item {
+const NO_UPGRADES: ItemTip['upgradesTo'] = []
+
+/** API image URLs are untrusted: only http(s) reaches an <img src>. */
+const httpUrl = (u: string | undefined): string => (u && /^https?:\/\//i.test(u) ? u : '')
+const itemImage = (i: RawItem): string => httpUrl(i.shop_image_webp ?? i.image_webp ?? i.shop_image ?? i.image)
+
+export function mapItem(i: RawItem, upgradesTo: ItemTip['upgradesTo'] = NO_UPGRADES): Item {
   const slot = SLOTS.find((s) => s === i.item_slot_type) ?? 'weapon'
   return {
     id: i.id,
@@ -43,12 +49,19 @@ export function mapItem(i: RawItem): Item {
     slot,
     tier: i.item_tier ?? 1,
     cost: i.cost ?? 0,
-    imageUrl: i.shop_image_webp ?? i.image_webp ?? i.shop_image ?? i.image ?? '',
+    imageUrl: itemImage(i),
+    tip: { sections: i.tip?.sections ?? [], upgradesTo },
   }
 }
 
-export function mapAbility(i: RawItem): Ability {
-  return { id: i.id, name: i.name, imageUrl: i.image_webp ?? i.image ?? '' }
+export function mapAbility(i: RawItem, slotNo?: number): Ability {
+  return {
+    id: i.id,
+    name: i.name,
+    imageUrl: httpUrl(i.image_webp ?? i.image),
+    ...(slotNo ? { slotNo } : {}),
+    ...(i.abilityTip ? { tip: i.abilityTip } : {}),
+  }
 }
 
 export function buildAssets(rawHeroes: RawHero[], rawItems: RawItem[], ranks: RawRank[]): Assets {
@@ -65,10 +78,18 @@ export function buildAssets(rawHeroes: RawHero[], rawItems: RawItem[], ranks: Ra
   const items = new Map<number, Item>()
   const abilities = new Map<number, Ability>()
   const abilityByClass = new Map<string, Ability>()
+  const rawById = new Map(rawItems.map((i) => [i.id, i]))
+  const upgradesOf = (i: RawItem): ItemTip['upgradesTo'] =>
+    (i.tip?.up ?? []).flatMap((id) => {
+      const u = rawById.get(id)
+      return u ? [{ id, name: u.name, imageUrl: itemImage(u) }] : []
+    })
+  const slotOf = new Map<string, number>()
+  for (const classes of heroAbilityClasses.values()) classes.forEach((c, n) => slotOf.set(c, n + 1))
   for (const i of rawItems) {
-    if (i.type === 'upgrade') items.set(i.id, mapItem(i))
+    if (i.type === 'upgrade') items.set(i.id, mapItem(i, upgradesOf(i)))
     else if (i.type === 'ability') {
-      const a = mapAbility(i)
+      const a = mapAbility(i, slotOf.get(i.class_name))
       abilities.set(i.id, a)
       abilityByClass.set(i.class_name, a)
     }

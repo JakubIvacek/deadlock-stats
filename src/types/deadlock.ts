@@ -76,6 +76,34 @@ export type LeaderboardRegion = 'Europe' | 'NAmerica' | 'SAmerica' | 'Asia' | 'O
 
 export type ItemSlot = 'weapon' | 'vitality' | 'spirit'
 
+/** A run of tooltip text; `hl` marks game terms the API wraps in highlight spans. Never HTML. */
+export interface TipSeg {
+  text: string
+  hl?: boolean
+}
+
+/** One stat line, already formatted: value "+20%", label "Melee Resist". */
+export interface TipProp {
+  label: string
+  value: string
+  /** Shown larger / in the slot tint. */
+  key?: boolean
+}
+
+export interface TipSection {
+  kind: 'innate' | 'passive' | 'active'
+  text: TipSeg[]
+  props: TipProp[]
+  /** Active items only, formatted e.g. "70s". */
+  cooldown?: string
+}
+
+export interface ItemTip {
+  sections: TipSection[]
+  /** Items that list this one as a component. */
+  upgradesTo: { id: number; name: string; imageUrl: string }[]
+}
+
 export interface Item {
   id: number
   name: string
@@ -84,6 +112,7 @@ export interface Item {
   tier: number
   cost: number
   imageUrl: string
+  tip: ItemTip
 }
 
 /**
@@ -102,10 +131,42 @@ export interface ItemStat {
   class: ItemClass
 }
 
+/** One ability stat, already formatted: value "+60%", label "Bullet Resist". */
+export interface AbilityStat {
+  label: string
+  value: string
+  /** Featured box (spirit-scaling damage). */
+  key?: boolean
+  /** Spirit scaling, e.g. "x1.34". */
+  scale?: string
+}
+
+export interface AbilityText {
+  text: string
+  highlight: boolean
+  /** Line break segment. */
+  br?: boolean
+}
+
+export interface AbilityTip {
+  /** API ability_type: signature or ultimate. */
+  type: string
+  /** Formatted, e.g. "40s". */
+  cooldown?: string
+  chips: AbilityStat[]
+  text: AbilityText[]
+  boxes: AbilityStat[]
+  /** Upgrade lines for tiers 1..3 (cost 1 / 2 / 5 ability points). */
+  upgrades: string[][]
+}
+
 export interface Ability {
   id: number
   name: string
   imageUrl: string
+  /** 1..4 = position among the hero's signature abilities; absent when unknown. */
+  slotNo?: number
+  tip?: AbilityTip
 }
 
 export interface AbilityRoute {

@@ -4,7 +4,7 @@ export const DATA_TTL_MS = 5 * MINUTE_MS
 /** Static assets (heroes, items, ranks): change only on game patches. */
 export const ASSET_TTL_MS = 24 * 60 * MINUTE_MS
 /** Bump to invalidate every persisted asset entry. */
-export const ASSET_CACHE_VERSION = 1
+export const ASSET_CACHE_VERSION = 2
 
 interface Entry {
   expires: number

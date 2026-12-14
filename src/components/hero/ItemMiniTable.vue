@@ -4,6 +4,7 @@ import type { ItemStat } from '../../types/deadlock'
 import { num, pct } from '../../utils/format'
 import EmptyState from '../EmptyState.vue'
 import ItemIcon from '../ItemIcon.vue'
+import ItemTip from '../tooltip/ItemTip.vue'
 
 defineProps<{ items: ItemStat[]; caption: string }>()
 const { t } = useI18n()
@@ -23,7 +24,7 @@ const { t } = useI18n()
     </thead>
     <tbody>
       <tr v-for="i in items" :key="i.item.id">
-        <th scope="row" class="rh wrap"><span class="nm"><ItemIcon :item="i.item" />{{ i.item.name }}</span></th>
+        <th scope="row" class="rh wrap"><ItemTip :item="i.item" :stat="i"><span class="nm"><ItemIcon :item="i.item" />{{ i.item.name }}</span></ItemTip></th>
         <td class="n">{{ pct(i.winRate, 2) }}</td>
         <td class="n x" :data-l="t('items.cols.matches')">{{ num(i.matches) }}</td>
         <td class="n x" :data-l="t('items.cols.pickRate')">{{ pct(i.pickRate, 1) }}</td>

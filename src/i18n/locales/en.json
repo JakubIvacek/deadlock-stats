@@ -369,5 +369,27 @@
     "noCookiesBody": "The app uses no cookies, tracking pixels, or third-party analytics tools.",
     "contactTitle": "Contact",
     "contactBody": "Privacy questions belong on {github}."
+  },
+  "itemTip": {
+    "innate": "Innate",
+    "passive": "Passive",
+    "active": "Active",
+    "cooldown": "Cooldown",
+    "cost": "Cost",
+    "upgradesTo": "Upgrades to",
+    "usage": "Bought in {pick} of this hero's matches",
+    "usageWin": "{win} win",
+    "usageBuy": "~{min} min",
+    "noDetails": "No tooltip details available."
+  },
+  "abilityTip": {
+    "slot": "Ability {n}",
+    "ability": "Ability",
+    "ultimate": "Ultimate",
+    "cooldown": "Cooldown",
+    "upgrades": "Upgrades",
+    "tier": "Costs {n} ability points",
+    "tierOne": "Costs 1 ability point",
+    "noDetails": "No tooltip details available."
   }
 }
