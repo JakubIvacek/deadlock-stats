@@ -16,6 +16,8 @@
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-brightgreen?style=flat-square"></a>
 </p>
 
+<p align="center"><a href="https://deadlock-stats-bykeno.vercel.app"><strong>Live: deadlock-stats-bykeno.vercel.app</strong></a></p>
+
 ---
 
 ## What is this
