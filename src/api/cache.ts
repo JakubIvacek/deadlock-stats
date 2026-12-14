@@ -47,7 +47,8 @@ export function dedupe<T>(key: string, start: () => Promise<T>): Promise<T> {
   return p
 }
 
-function storage(): Storage | null {
+/** localStorage, or null when unavailable (private mode, SSR). */
+export function storage(): Storage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage
   } catch {

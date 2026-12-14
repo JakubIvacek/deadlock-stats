@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getCurrentPatch } from '../api'
@@ -11,6 +11,7 @@ const { t } = useI18n()
 const route = useRoute()
 const patchDate = ref<string | null>(null)
 const failed = ref(false)
+const playersActive = computed(() => ['players', 'player', 'compare'].includes(String(route.name)))
 let loading = false
 
 /** Loads the current patch (patch list only, cached by the data layer); retried on navigation or after any page load succeeds while in error. */
@@ -54,6 +55,7 @@ watch(
         <RouterLink class="nl" :to="{ name: 'home' }" :aria-current="route.name === 'home' && !route.hash ? 'page' : undefined">{{ t('nav.home') }}</RouterLink>
         <RouterLink class="nl" :to="{ name: 'home', hash: '#tier-list' }" :aria-current="route.name === 'home' && route.hash === '#tier-list' ? 'page' : undefined">{{ t('nav.tierList') }}</RouterLink>
         <RouterLink class="nl" :to="{ name: 'leaderboard' }" :aria-current="route.name === 'leaderboard' ? 'page' : undefined">{{ t('nav.leaderboard') }}</RouterLink>
+        <RouterLink class="nl" :to="{ name: 'players' }" :aria-current="playersActive ? 'page' : undefined">{{ t('nav.players') }}</RouterLink>
         <RouterLink class="nl" :to="{ name: 'home', hash: '#patches' }" :aria-current="route.name === 'home' && route.hash === '#patches' ? 'page' : undefined">{{ t('nav.patches') }}</RouterLink>
       </nav>
       <SearchBox />
@@ -101,6 +103,20 @@ watch(
 .nav {
   display: flex;
   flex-wrap: wrap;
+}
+@media (max-width: 480px) {
+  .in {
+    gap: 4px 12px;
+  }
+  .nav {
+    flex-wrap: nowrap;
+    margin: 0 -6px;
+  }
+  .nav .nl {
+    padding: 0 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
 }
 .patch {
   display: inline-flex;

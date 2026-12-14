@@ -67,16 +67,42 @@ async function route(path: string, q: URLSearchParams): Promise<Json | undefined
   return playerRoute(path, q)
 }
 
+/** The fixture's own account; any other id gets a deterministic variant so compare shows two different players. */
+const BASE_FIXTURE_ID = 1_000_001
+
+function variantOf(player: PlayerFixture, id: number): PlayerFixture {
+  if (id === BASE_FIXTURE_ID || isFixtureMate(id)) return player
+  const skip = id % 3
+  return {
+    ...player,
+    matchHistory: player.matchHistory.filter((_, i) => i % 3 !== skip),
+    heroStats: (player.heroStats as Record<string, number>[]).slice(1).map((h, i) => ({
+      ...h,
+      matches_played: Math.round(h.matches_played * (0.6 + 0.2 * i)),
+      wins: Math.round(h.wins * (0.7 + 0.25 * i)),
+      kills: Math.round(h.kills * 0.8),
+      deaths: Math.round(h.deaths * 0.7),
+      assists: Math.round(h.assists * 0.9),
+    })),
+    rank: { badge: 93 },
+    steam: { ...player.steam, personaname: `[PLAYER NAME ${id % 1000}]` },
+  }
+}
+
 async function playerRoute(path: string, q: URLSearchParams): Promise<Json | undefined> {
-  const player = (await files.player()) as PlayerFixture
-  if (path === '/v1/players/hero-stats') return player.heroStats
-  if (path === '/v1/players/steam-search') return [player.steam]
+  const base = (await files.player()) as PlayerFixture
+  if (path === '/v1/players/hero-stats') {
+    const id = Number((q.get('account_ids') ?? '').split(',')[0])
+    return variantOf(base, id).heroStats
+  }
+  if (path === '/v1/players/steam-search') return [base.steam]
   if (path === '/v1/players/steam') {
     const ids = (q.get('account_ids') ?? '').split(',').map(Number).filter((n) => n > 0 && !isFixtureMate(n))
-    return ids.slice(0, 1).map((id) => ({ ...player.steam, account_id: id }))
+    return ids.slice(0, 1).map((id) => ({ ...variantOf(base, id).steam, account_id: id }))
   }
   const m = /^\/v1\/players\/(\d+)\/(match-history|rank|mate-stats|ingest-status)$/.exec(path)
   if (!m) return undefined
+  const player = variantOf(base, Number(m[1]))
   switch (m[2]) {
     case 'match-history': return player.matchHistory
     case 'rank': return player.rank

@@ -10,7 +10,8 @@
     "patch": "Update",
     "skip": "Skip to content",
     "patchUnavailable": "Patch date unavailable",
-    "leaderboard": "Leaderboard"
+    "leaderboard": "Leaderboard",
+    "players": "Players"
   },
   "search": {
     "label": "Search players",
@@ -131,7 +132,11 @@
     "patchesCaption": "Recent patches",
     "update": "Update",
     "date": "Date",
-    "fullBoard": "Full board"
+    "fullBoard": "Full board",
+    "findTitle": "Find your profile",
+    "findBody": "Search by player name, account ID, SteamID64 or Steam profile URL.",
+    "findQuick": "Your players:",
+    "findAll": "All saved players"
   },
   "hero": {
     "tier": "Tier",
@@ -227,7 +232,10 @@
     "buildsNoteRecent": "Updated since the stats window began. Too new for favorites, so ranked by version (most kept up to date first). Only builds with a real description and 3+ sections. Open one to see its items.",
     "buildsFallback": "Fewer than {n} builds were updated recently, so all-time favorites are shown.",
     "buildsCaptionRecent": "Recently updated community builds, most maintained first",
-    "buildLists": { "recent": "Recently updated", "allTime": "All time" },
+    "buildLists": {
+      "recent": "Recently updated",
+      "allTime": "All time"
+    },
     "buildId": "Build ID",
     "copy": "Copy",
     "copied": "Copied",
@@ -391,5 +399,65 @@
     "tier": "Costs {n} ability points",
     "tierOne": "Costs 1 ability point",
     "noDetails": "No tooltip details available."
+  },
+  "players": {
+    "title": "Players",
+    "find": "Find a player",
+    "favorites": "Favorites",
+    "favoritesNote": "Saved in this browser, up to {n}.",
+    "recents": "Recently viewed",
+    "recentsNote": "Last {n} profiles you opened.",
+    "noFavorites": "No favorites yet",
+    "noFavoritesBody": "Open a player profile and press the star to save it here.",
+    "noRecents": "Nothing viewed yet",
+    "noRecentsBody": "Profiles you open will show up here.",
+    "clear": "Clear",
+    "remove": "Remove {name} from favorites",
+    "removeShort": "Remove",
+    "selectToCompare": "Select {name} to compare",
+    "compareBar": "Compare players",
+    "selected": "{n} of 2 selected to compare",
+    "compare": "Compare",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites",
+    "favorite": "Favorite",
+    "favorited": "Favorited",
+    "favoritesFull": "Favorites are full. Remove one first."
+  },
+  "compare": {
+    "title": "Compare players",
+    "action": "Compare",
+    "swap": "Swap sides",
+    "change": "Change second player",
+    "caption": "Side by side player stats",
+    "stat": "Stat",
+    "better": "better",
+    "notFound": "No data for this account.",
+    "sideFailed": "Could not load this player.",
+    "rows": {
+      "rank": "Rank",
+      "matches": "Matches (all time)",
+      "winRate": "Win rate (all time)",
+      "kda": "KDA (all time)",
+      "recentWinRate": "Win rate, last {n}",
+      "recentKda": "KDA, last {n}",
+      "souls": "Avg souls, last {n}",
+      "streak": "Win streak",
+      "main": "Most played hero"
+    },
+    "shared": "Shared heroes",
+    "sharedNote": "Heroes both players have played, all time.",
+    "sharedCaption": "Shared heroes with matches and win rate for each player",
+    "noShared": "No shared heroes",
+    "noSharedBody": "These players have no hero in common on record.",
+    "pickBody": "Pick two players to compare side by side.",
+    "chosen": "Player 1",
+    "pickFirst": "Choose the first player",
+    "pickSecond": "Choose the second player",
+    "orPick": "Or pick from your players",
+    "noKnown": "No saved players yet",
+    "noKnownBody": "Favorite or open a few profiles and they will be listed here.",
+    "samePlayer": "Choose a different player.",
+    "searchFailed": "Search failed. Try again."
   }
 }
