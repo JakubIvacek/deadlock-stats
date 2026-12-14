@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { CommunityBuild } from '../types/deadlock'
 import { CORE_ITEM_PICK, MIN_ITEM_PICK } from '../config'
 import { useHeroPage } from '../composables/useHeroPage'
 import { num, pct, relativeDate } from '../utils/format'
@@ -34,11 +35,29 @@ const core = computed(() => visible.value.filter((i) => i.class === 'core'))
 const situational = computed(() => visible.value.filter((i) => i.class === 'situational').sort((a, b) => b.winRate - a.winRate))
 const LEADER_COUNT = 6
 const winLeaders = computed(() => [...core.value].sort((a, b) => b.winRate - a.winRate).slice(0, LEADER_COUNT))
-const builds = computed(() => [...(data.value?.builds ?? [])].sort((a, b) => b.favorites - a.favorites))
+const MIN_RECENT_BUILDS = 5
+type BuildList = 'recent' | 'allTime'
+const listChoice = ref<BuildList | null>(null)
+const recentTooFew = computed(() => (data.value?.builds.recent.length ?? 0) < MIN_RECENT_BUILDS)
+const list = computed<BuildList>(() => listChoice.value ?? (recentTooFew.value ? 'allTime' : 'recent'))
+const fellBack = computed(() => listChoice.value === null && recentTooFew.value)
+const listOptions = computed(() => (['recent', 'allTime'] as const).map((v) => ({ value: v, label: t(`items.buildLists.${v}`) })))
+const pickList = (v: string) => {
+  listChoice.value = v as BuildList
+  openBuild.value = null
+}
+const isRecent = computed(() => list.value === 'recent')
+/** Recent builds have no favorite counts yet: keep the API layer's order (most maintained first). */
+const byVersion = (a: CommunityBuild, b: CommunityBuild) => b.version - a.version || b.updatedAt - a.updatedAt
+const builds = computed(() => {
+  const raw = data.value?.builds[list.value] ?? []
+  return [...raw].sort(isRecent.value ? byVersion : (a, b) => b.favorites - a.favorites)
+})
 const maxFav = computed(() => Math.max(0, ...builds.value.map((b) => b.favorites)) || 1)
 const hidden = computed(() => (data.value?.hiddenItems ?? []).map((h) => h.name))
-const showWeekly = computed(() => builds.value.some((b) => b.weeklyFavorites !== null))
-const buildCols = computed(() => (showWeekly.value ? 6 : 5))
+// Recent builds have no counts (API returns null): favorites/weekly columns only for the all-time list.
+const showWeekly = computed(() => !isRecent.value && builds.value.some((b) => b.weeklyFavorites !== null))
+const buildCols = computed(() => 4 + (isRecent.value ? 0 : 1) + (showWeekly.value ? 1 : 0))
 const openBuild = ref<number | null>(null)
 const toggleBuild = (id: number) => (openBuild.value = openBuild.value === id ? null : id)
 </script>
@@ -82,16 +101,21 @@ const toggleBuild = (id: number) => (openBuild.value = openBuild.value === id ? 
           </details>
         </div>
       </div>
-      <SectionHead id="cb-h" :title="t('items.builds')" :aside="t('items.buildsNote')">
+      <SectionHead id="cb-h" :title="t('items.builds')" :aside="t(isRecent ? 'items.buildsNoteRecent' : 'items.buildsNote')">
         <div v-if="data.degraded.includes('builds')" class="p"><DegradedNote part="builds" @retry="reload" /></div>
-        <EmptyState v-else-if="!builds.length" :title="t('items.noBuilds')" />
+        <template v-else>
+        <div class="p bar-row">
+          <Chips :model-value="list" :options="listOptions" :label="t('items.builds')" @update:model-value="pickList" />
+          <span v-if="fellBack" class="note" role="status">{{ t('items.buildsFallback', { n: MIN_RECENT_BUILDS }) }}</span>
+        </div>
+        <EmptyState v-if="!builds.length" :title="t('items.noBuilds')" />
         <div v-else class="p">
           <table class="t rt">
-            <caption class="sr">{{ t('items.buildsCaption') }}</caption>
+            <caption class="sr">{{ t(isRecent ? 'items.buildsCaptionRecent' : 'items.buildsCaption') }}</caption>
             <thead>
               <tr>
                 <th scope="col" style="width: 30%">{{ t('items.buildCols.name') }}</th>
-                <th scope="col" class="n" style="width: 16%">{{ t('items.buildCols.favorites') }}</th>
+                <th v-if="!isRecent" scope="col" class="n" style="width: 16%">{{ t('items.buildCols.favorites') }}</th>
                 <th v-if="showWeekly" scope="col" class="n" style="width: 10%">{{ t('items.buildCols.weekly') }}</th>
                 <th scope="col" style="width: 26%">{{ t('items.buildCols.sections') }}</th>
                 <th scope="col" class="n hm" style="width: 6%">{{ t('items.buildCols.version') }}</th>
@@ -112,7 +136,7 @@ const toggleBuild = (id: number) => (openBuild.value = openBuild.value === id ? 
                     <span class="chev" aria-hidden="true">{{ openBuild === b.id ? '▾' : '▸' }}</span>{{ b.name }}
                   </button>
                 </th>
-                <td class="n"><BarValue>{{ num(b.favorites) }}<PickBar :frac="b.favorites / maxFav" :width="60" /></BarValue></td>
+                <td v-if="!isRecent" class="n"><BarValue>{{ num(b.favorites) }}<PickBar :frac="b.favorites / maxFav" :width="60" /></BarValue></td>
                 <td v-if="showWeekly" class="n x" :data-l="t('items.buildCols.weekly')">{{ b.weeklyFavorites === null ? '-' : num(b.weeklyFavorites) }}</td>
                 <td class="x wrap secs" :data-l="t('items.buildCols.sections')">{{ b.sections.join(', ') }}</td>
                 <td class="n x hm">v{{ b.version }}</td>
@@ -125,6 +149,7 @@ const toggleBuild = (id: number) => (openBuild.value = openBuild.value === id ? 
             </tbody>
           </table>
         </div>
+        </template>
       </SectionHead>
     </template>
   </AsyncView>

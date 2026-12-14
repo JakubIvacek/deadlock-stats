@@ -160,7 +160,11 @@ export interface HeroPageData {
   favorable: HeroPairStat[]
   /** Best teammates (highest duo winRate first). >= MIN_PAIR_MATCHES. */
   synergies: HeroPairStat[]
-  builds: CommunityBuild[]
+  /**
+   * Community builds, two lists. `recent`: updated since the stats window started, ranked by the API's weekly
+   * favorites (counts are often missing on fresh builds). `allTime`: most favorited, any age.
+   */
+  builds: { recent: CommunityBuild[]; allTime: CommunityBuild[] }
   /** Number of heroes ranked by win rate (those with >= MIN_HERO_MATCHES): the N in "#k of N". */
   /** Points per route compared (routes shorter than this are excluded). */
   routeLength: number

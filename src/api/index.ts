@@ -18,6 +18,7 @@ import {
   type Patch,
   type PlayerProfile,
   type PlayerSearchResult,
+  type CommunityBuild,
   type StatsWindow,
 } from '../types/deadlock'
 import type {
@@ -66,6 +67,23 @@ import {
 } from './mappers'
 
 const BUILDS_LIMIT = 10
+/**
+ * Recently updated builds have no favorite counts yet (the API returns null), so the recent list
+ * is filtered for substance and ranked by version (how often the author kept it up to date).
+ */
+const RECENT_BUILDS_FETCH = 50
+const MIN_BUILD_DESCRIPTION = 60
+const MIN_BUILD_SECTIONS = 3
+const MIN_BUILD_ITEMS = 12
+const isSubstantial = (b: CommunityBuild) =>
+  b.description.length >= MIN_BUILD_DESCRIPTION &&
+  b.categories.length >= MIN_BUILD_SECTIONS &&
+  b.categories.reduce((n, c) => n + c.items.length, 0) >= MIN_BUILD_ITEMS
+const pickRecentBuilds = (builds: readonly CommunityBuild[]): CommunityBuild[] =>
+  builds
+    .filter(isSubstantial)
+    .sort((a, b) => b.version - a.version || b.updatedAt - a.updatedAt)
+    .slice(0, BUILDS_LIMIT)
 const ROUTE_BASELINE_MIN_MATCHES = 1000
 const MAX_ACCOUNT_ID = 4_294_967_295
 const SEARCH_LIMIT = 10
@@ -161,19 +179,30 @@ export async function getHeroPage(slug: string): Promise<HeroPageData | null> {
   const routeQuery = { ...since, min_matches: ROUTE_BASELINE_MIN_MATCHES, hero_id: hero.id }
   const degraded: HeroPageData['degraded'] = []
   // counter/synergy endpoints have no hero filter: one cached response serves every hero page.
-  const [itemStats, routesRaw, counters, synergies, builds] = await Promise.all([
+  const buildsQuery = { hero_id: hero.id, only_latest: true }
+  const buildsDegraded: HeroPageData['degraded'] = []
+  const [itemStats, routesRaw, counters, synergies, recentBuilds, allTimeBuilds] = await Promise.all([
     getJson<RawItemStat[]>('/v1/analytics/item-stats', { ...since, hero_id: hero.id }),
     // Optional: a cold ability-order query can exceed the upstream 20s cutoff; the page still renders.
     soft(getJson<RawAbilityOrder[]>('/v1/analytics/ability-order-stats', routeQuery), [], 'routes', degraded),
     soft(getJson<RawCounterStat[]>('/v1/analytics/hero-counter-stats', pairQuery), null, 'counters', degraded),
     soft(getJson<RawSynergyStat[]>('/v1/analytics/hero-synergy-stats', pairQuery), null, 'synergies', degraded),
+    // Two independent lists: one failing must not hide the other (see buildsDegraded below).
     soft(
-      getJson<RawBuildEntry[]>('/v1/builds', { hero_id: hero.id, sort_by: 'favorites', only_latest: true, limit: BUILDS_LIMIT }),
+      getJson<RawBuildEntry[]>('/v1/builds', {
+        ...buildsQuery,
+        sort_by: 'updated_at',
+        limit: RECENT_BUILDS_FETCH,
+        min_unix_timestamp: isoDateToUnix(window.since),
+      }),
       [],
       'builds',
-      degraded,
+      buildsDegraded,
     ),
+    soft(getJson<RawBuildEntry[]>('/v1/builds', { ...buildsQuery, sort_by: 'favorites', limit: BUILDS_LIMIT }), [], 'builds', buildsDegraded),
   ])
+  // Only report the section as unavailable when both lists failed.
+  if (buildsDegraded.length === 2) degraded.push('builds')
   const meta = buildHeroMeta(hero, stats, assets, MIN_HERO_MATCHES)
   const matchups = counters ? mapMatchups(counters, hero.id, assets) : []
   const allSynergies = synergies ? mapSynergies(synergies, hero.id, assets) : []
@@ -190,7 +219,7 @@ export async function getHeroPage(slug: string): Promise<HeroPageData | null> {
       matchups: counters ? hiddenPairNames(matchups, hero.id, assets) : [],
       synergies: synergies ? hiddenPairNames(allSynergies, hero.id, assets) : [],
     },
-    builds: mapBuilds(builds, assets),
+    builds: { recent: pickRecentBuilds(mapBuilds(recentBuilds, assets)), allTime: mapBuilds(allTimeBuilds, assets) },
     degraded,
   }
 }

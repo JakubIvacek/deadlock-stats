@@ -164,6 +164,12 @@ On top of that, the UI only sees the domain types in
   Their win rates are shown relative to a baseline: the pooled win rate of all
   routes of that length, with how much of the hero's matches it covers.
 - **Teammates** need `MIN_TEAMMATE_MATCHES` (10) shared matches.
+- **Community builds** come in two lists per hero (latest version of each build):
+  "Recently updated" and "All time" (10 most favorited). The API returns no
+  favorite counts for recently updated builds, so the recent list takes the 50
+  builds updated since the stats window began, keeps those with a description of
+  60+ characters, 3+ sections and 12+ items, and ranks them by version (most
+  kept up to date first). It is the default unless fewer than 5 qualify.
 
 ## Project structure
 

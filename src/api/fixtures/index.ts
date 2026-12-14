@@ -19,6 +19,7 @@ const files = {
   counters: () => import('./counters.json').then(unwrap),
   synergies: () => import('./synergies.json').then(unwrap),
   builds: () => import('./builds.json').then(unwrap),
+  buildsRecent: () => import('./builds-recent.json').then(unwrap),
   leaderboard: () => import('./leaderboard.json').then(unwrap),
   player: () => import('./player.json').then(unwrap),
 }
@@ -58,7 +59,8 @@ async function route(path: string, q: URLSearchParams): Promise<Json | undefined
     case '/v1/analytics/ability-order-stats': return byHero(await files.abilityOrder(), q.get('hero_id'))
     case '/v1/analytics/hero-counter-stats': return files.counters()
     case '/v1/analytics/hero-synergy-stats': return files.synergies()
-    case '/v1/builds': return byHero(await files.builds(), q.get('hero_id'))
+    case '/v1/builds':
+      return byHero(await (q.get('sort_by') === 'updated_at' ? files.buildsRecent() : files.builds()), q.get('hero_id'))
   }
   const board = /^\/v1\/leaderboard\/(\w+)$/.exec(path)
   if (board) return (await files.leaderboard() as Record<string, Json>)[board[1]]

@@ -18,6 +18,7 @@ import { FIXTURE_HEROES } from './fixture-heroes.mjs'
 const API = 'https://api.deadlock-api.com'
 const ROUTE_FLOOR = 1000 // ROUTE_BASELINE_MIN_MATCHES in src/api/index.ts
 const BUILDS_LIMIT = 10
+const RECENT_BUILDS_FETCH = 50 // RECENT_BUILDS_FETCH in src/api/index.ts
 const REGIONS = { eu: 'Europe', namerica: 'NAmerica', samerica: 'SAmerica', asia: 'Asia', oceania: 'Oceania' }
 const PAUSE_MS = 300
 const RETRIES = 3
@@ -74,6 +75,14 @@ for (const [prefix, heroId] of FIXTURE_HEROES) {
   await save(`${prefix}-item-stats.json`, '/v1/analytics/item-stats', { ...since, hero_id: heroId })
   await save(`${prefix}-ability-order.json`, '/v1/analytics/ability-order-stats', { ...since, min_matches: ROUTE_FLOOR, hero_id: heroId })
   await save(`${prefix}-builds.json`, '/v1/builds', { hero_id: heroId, sort_by: 'favorites', only_latest: true, limit: BUILDS_LIMIT })
+  // Same query as getHeroPage()'s "Recently updated" list (filtered and ranked in the app).
+  await save(`${prefix}-builds-recent.json`, '/v1/builds', {
+    hero_id: heroId,
+    sort_by: 'updated_at',
+    only_latest: true,
+    limit: RECENT_BUILDS_FETCH,
+    min_unix_timestamp: isoDateToUnix(window.since),
+  })
 }
 
 for (const [file, region] of Object.entries(REGIONS)) {

@@ -228,16 +228,23 @@ export function mapSynergies(raw: readonly RawSynergyStat[], heroId: number, ass
 export const topSynergies = (pairs: readonly HeroPairStat[]) =>
   [...pairs].sort((a, b) => b.winRate - a.winRate).slice(0, PAIRS_SHOWN)
 
+/** "#Citadel_HeroBuilds_EarlyGame" (the game's default section label) -> "Early Game". */
+export function buildSectionName(name: string | undefined): string {
+  const n = name?.trim() ?? ''
+  const token = /^#Citadel_HeroBuilds_(\w+)$/.exec(n)
+  return token ? token[1].replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2') : n
+}
+
 export function mapBuilds(raw: readonly RawBuildEntry[], assets: Assets): CommunityBuild[] {
   return raw.map((b) => {
     const cats = b.hero_build.details?.mod_categories ?? []
-    const names = cats.flatMap((c) => (c.name?.trim() ? [c.name.trim()] : []))
+    const names = cats.flatMap((c) => (c.name?.trim() ? [buildSectionName(c.name)] : []))
     const categories = cats.flatMap((c) => {
       const items = (c.mods ?? []).flatMap((m) => {
         const item = assets.items.get(m.ability_id)
         return item ? [item] : []
       })
-      return items.length ? [{ name: c.name?.trim() || '', description: c.description?.trim() ?? '', items }] : []
+      return items.length ? [{ name: buildSectionName(c.name), description: c.description?.trim() ?? '', items }] : []
     })
     return {
       id: b.hero_build.hero_build_id,

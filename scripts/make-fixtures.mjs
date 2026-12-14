@@ -58,7 +58,7 @@ write('synergies.json', read('hero-synergy-stats.json')
   .filter((r) => r.matches_played >= PAIR_FLOOR)
   .map((r) => pick(r, ['hero_id1', 'hero_id2', 'wins', 'matches_played'])))
 
-write('builds.json', perHero('builds', (rows) => rows.map((b) => ({
+const trimBuilds = (rows) => rows.map((b) => ({
   hero_build: {
     ...pick(b.hero_build, ['hero_id', 'hero_build_id', 'last_updated_timestamp', 'name', 'description', 'version']),
     details: {
@@ -71,7 +71,9 @@ write('builds.json', perHero('builds', (rows) => rows.map((b) => ({
   },
   num_favorites: b.num_favorites,
   num_weekly_favorites: b.num_weekly_favorites,
-}))))
+}))
+write('builds.json', perHero('builds', trimBuilds))
+write('builds-recent.json', perHero('builds-recent', trimBuilds))
 
 write('leaderboard.json', Object.fromEntries(Object.entries(LEADERBOARD_FILES).map(([region, file]) => [
   region,
@@ -102,7 +104,7 @@ write('player.json', {
 
 let total = 0
 for (const f of ['heroes', 'items', 'ranks', 'patches', 'hero-stats', 'item-stats', 'ability-order', 'counters',
-  'synergies', 'builds', 'leaderboard', 'player']) {
+  'synergies', 'builds', 'builds-recent', 'leaderboard', 'player']) {
   const size = statSync(join(outDir, `${f}.json`)).size
   total += size
   console.error(`${f}.json ${(size / 1024).toFixed(1)} KB`)
