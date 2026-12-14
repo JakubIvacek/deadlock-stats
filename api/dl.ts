@@ -63,7 +63,8 @@ export async function GET(request: Request): Promise<Response> {
 
   if (!res.ok) {
     const retryAfter = res.headers.get('retry-after')
-    return json(res.status, { error: `deadlock-api ${res.status}` }, retryAfter ? { 'retry-after': retryAfter } : {})
+    const detail = (await res.text().catch(() => '')).slice(0, 200)
+    return json(res.status, { error: `deadlock-api ${res.status}`, detail }, retryAfter ? { 'retry-after': retryAfter } : {})
   }
 
   return new Response(res.body, {

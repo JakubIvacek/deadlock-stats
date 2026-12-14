@@ -5,3 +5,5 @@ dist
 
 # raw API snapshot (24 MB, real player data, regenerable)
 design/data/
+.vercel
+.env*

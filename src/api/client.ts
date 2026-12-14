@@ -88,10 +88,27 @@ async function toApiError(res: Response, path: string): Promise<ApiError> {
   return new ApiError(`deadlock-api ${res.status} ${route}${detail ? `: ${detail}` : ''}`, res.status, retryAfter)
 }
 
+/**
+ * Meta routes try the cached proxy first. deadlock-api times out some heavy analytics
+ * queries from the proxy's data-centre IPs (Cloudflare 504), so a proxy 5xx or network
+ * failure falls back to calling deadlock-api directly from the browser.
+ */
+async function fetchPreferProxy(path: string): Promise<Response> {
+  const direct = `${API_BASE}${path}`
+  if (!META_ROUTE.test(path) || META_BASE === API_BASE) return fetchOnce(direct)
+  try {
+    const res = await fetchOnce(`${META_BASE}${path}`)
+    if (res.status < 500) return res
+  } catch {
+    /* proxy unreachable: fall through to the direct call */
+  }
+  return fetchOnce(direct)
+}
+
 async function requestLive<T>(path: string): Promise<T> {
-  const url = `${META_ROUTE.test(path) ? META_BASE : API_BASE}${path}`
+  const url = `${API_BASE}${path}`
   return withSlot(async () => {
-    let res = await fetchOnce(url)
+    let res = await fetchPreferProxy(path)
     if (!res.ok && RETRY_STATUSES.has(res.status)) {
       const wait = parseRetryAfter(res.headers.get('retry-after')) ?? DEFAULT_RETRY_WAIT_S
       if (wait <= MAX_RETRY_WAIT_S) {
