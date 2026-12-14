@@ -228,9 +228,17 @@ export function mapSynergies(raw: readonly RawSynergyStat[], heroId: number, ass
 export const topSynergies = (pairs: readonly HeroPairStat[]) =>
   [...pairs].sort((a, b) => b.winRate - a.winRate).slice(0, PAIRS_SHOWN)
 
-export function mapBuilds(raw: readonly RawBuildEntry[]): CommunityBuild[] {
+export function mapBuilds(raw: readonly RawBuildEntry[], assets: Assets): CommunityBuild[] {
   return raw.map((b) => {
-    const names = (b.hero_build.details?.mod_categories ?? []).flatMap((c) => (c.name?.trim() ? [c.name.trim()] : []))
+    const cats = b.hero_build.details?.mod_categories ?? []
+    const names = cats.flatMap((c) => (c.name?.trim() ? [c.name.trim()] : []))
+    const categories = cats.flatMap((c) => {
+      const items = (c.mods ?? []).flatMap((m) => {
+        const item = assets.items.get(m.ability_id)
+        return item ? [item] : []
+      })
+      return items.length ? [{ name: c.name?.trim() || '', description: c.description?.trim() ?? '', items }] : []
+    })
     return {
       id: b.hero_build.hero_build_id,
       name: b.hero_build.name.trim(),
@@ -239,6 +247,8 @@ export function mapBuilds(raw: readonly RawBuildEntry[]): CommunityBuild[] {
       updatedAt: b.hero_build.last_updated_timestamp,
       version: b.hero_build.version,
       sections: [...new Set(names)],
+      description: b.hero_build.description?.trim() ?? '',
+      categories,
     }
   })
 }

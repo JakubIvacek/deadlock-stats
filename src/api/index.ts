@@ -190,7 +190,7 @@ export async function getHeroPage(slug: string): Promise<HeroPageData | null> {
       matchups: counters ? hiddenPairNames(matchups, hero.id, assets) : [],
       synergies: synergies ? hiddenPairNames(allSynergies, hero.id, assets) : [],
     },
-    builds: mapBuilds(builds),
+    builds: mapBuilds(builds, assets),
     degraded,
   }
 }

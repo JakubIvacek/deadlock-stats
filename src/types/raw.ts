@@ -95,8 +95,9 @@ export interface RawBuildEntry {
     hero_build_id: number
     last_updated_timestamp: number
     name: string
+    description?: string | null
     version: number
-    details?: { mod_categories?: { name?: string }[] }
+    details?: { mod_categories?: { name?: string; description?: string | null; mods?: { ability_id: number }[] | null }[] }
   }
   num_favorites: number | null
   num_weekly_favorites: number | null

@@ -133,6 +133,16 @@ export interface CommunityBuild {
   version: number
   /** Category / section names of the build (not raw tag ids). */
   sections: string[]
+  /** Author's description; empty when none. */
+  description: string
+  /** Build sections in the author's order, with their shop items (unknown ids dropped). */
+  categories: BuildCategory[]
+}
+
+export interface BuildCategory {
+  name: string
+  description: string
+  items: Item[]
 }
 
 export interface HeroPageData {

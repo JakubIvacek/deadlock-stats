@@ -17,6 +17,7 @@ import Skeleton from '../components/Skeleton.vue'
 import HeroHeader from '../components/hero/HeroHeader.vue'
 import ItemMiniTable from '../components/hero/ItemMiniTable.vue'
 import ItemStatTable from '../components/hero/ItemStatTable.vue'
+import BuildDetail from '../components/hero/BuildDetail.vue'
 
 const { t, locale } = useI18n()
 const { data, loading, error, reload, missing } = useHeroPage()
@@ -37,6 +38,9 @@ const builds = computed(() => [...(data.value?.builds ?? [])].sort((a, b) => b.f
 const maxFav = computed(() => Math.max(0, ...builds.value.map((b) => b.favorites)) || 1)
 const hidden = computed(() => (data.value?.hiddenItems ?? []).map((h) => h.name))
 const showWeekly = computed(() => builds.value.some((b) => b.weeklyFavorites !== null))
+const buildCols = computed(() => (showWeekly.value ? 6 : 5))
+const openBuild = ref<number | null>(null)
+const toggleBuild = (id: number) => (openBuild.value = openBuild.value === id ? null : id)
 </script>
 
 <template>
@@ -95,14 +99,29 @@ const showWeekly = computed(() => builds.value.some((b) => b.weeklyFavorites !==
               </tr>
             </thead>
             <tbody>
-              <tr v-for="b in builds" :key="b.id">
-                <th scope="row" class="rh wrap">{{ b.name }}</th>
+              <template v-for="b in builds" :key="b.id">
+              <tr :class="{ open: openBuild === b.id }">
+                <th scope="row" class="rh wrap">
+                  <button
+                    type="button"
+                    class="bt"
+                    :aria-expanded="openBuild === b.id"
+                    :aria-controls="`build-${b.id}`"
+                    @click="toggleBuild(b.id)"
+                  >
+                    <span class="chev" aria-hidden="true">{{ openBuild === b.id ? '▾' : '▸' }}</span>{{ b.name }}
+                  </button>
+                </th>
                 <td class="n"><BarValue>{{ num(b.favorites) }}<PickBar :frac="b.favorites / maxFav" :width="60" /></BarValue></td>
                 <td v-if="showWeekly" class="n x" :data-l="t('items.buildCols.weekly')">{{ b.weeklyFavorites === null ? '-' : num(b.weeklyFavorites) }}</td>
                 <td class="x wrap secs" :data-l="t('items.buildCols.sections')">{{ b.sections.join(', ') }}</td>
                 <td class="n x hm">v{{ b.version }}</td>
                 <td class="n x" :data-l="t('items.buildCols.updated')">{{ relativeDate(b.updatedAt, locale) }}</td>
               </tr>
+              <tr v-if="openBuild === b.id" :id="`build-${b.id}`" class="detail">
+                <td :colspan="buildCols" class="dc"><BuildDetail :build="b" /></td>
+              </tr>
+              </template>
             </tbody>
           </table>
         </div>
@@ -112,6 +131,35 @@ const showWeekly = computed(() => builds.value.some((b) => b.weeklyFavorites !==
 </template>
 
 <style scoped>
+.bt {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brass);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bt:hover,
+.bt:focus-visible {
+  color: var(--brass-hi);
+  text-decoration: underline;
+}
+.chev {
+  width: 1em;
+  color: var(--muted);
+}
+tr.open > * {
+  border-bottom-color: transparent;
+}
+.detail .dc {
+  padding: 0;
+  white-space: normal;
+}
 .bar-row {
   flex-direction: row;
   flex-wrap: wrap;

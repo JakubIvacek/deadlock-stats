@@ -60,8 +60,14 @@ write('synergies.json', read('hero-synergy-stats.json')
 
 write('builds.json', perHero('builds', (rows) => rows.map((b) => ({
   hero_build: {
-    ...pick(b.hero_build, ['hero_id', 'hero_build_id', 'last_updated_timestamp', 'name', 'version']),
-    details: { mod_categories: (b.hero_build.details?.mod_categories ?? []).map((c) => ({ name: c.name })) },
+    ...pick(b.hero_build, ['hero_id', 'hero_build_id', 'last_updated_timestamp', 'name', 'description', 'version']),
+    details: {
+      mod_categories: (b.hero_build.details?.mod_categories ?? []).map((c) => ({
+        name: c.name,
+        description: c.description,
+        mods: (c.mods ?? []).map((m) => ({ ability_id: m.ability_id })),
+      })),
+    },
   },
   num_favorites: b.num_favorites,
   num_weekly_favorites: b.num_weekly_favorites,
