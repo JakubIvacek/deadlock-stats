@@ -71,7 +71,7 @@ anonymized sample account.
 
 ## Features
 
-- **Home**: current patch (dated from the patch title), win and pick leaders,
+- **Home**: latest update and the stats window, win and pick leaders,
   a "worth a look" sleeper and long-odds hero, a sortable tier list of every
   hero with enough matches, a leaderboard teaser and recent patches.
 - **Hero page** (`/heroes/:slug`): rank and tier, ability upgrade routes
@@ -139,11 +139,18 @@ On top of that, the UI only sees the domain types in
 `src/types/deadlock.ts`. The thresholds below live in
 [`src/config.ts`](./src/config.ts), the single source of truth.
 
-- **Current patch:** the date is parsed from the patch *title*, never the forum
-  post date. Every analytics query uses it as `min_unix_timestamp`.
+- **Patches** come from `/v2/patches` (forum changelog plus Steam news). The
+  date is parsed from the title when it has one (never the forum post date,
+  which was wrong for reposts), else the Steam post date. Steam posts that are
+  not updates are dropped.
+- **Stats window:** stats cover the latest gameplay patch ("Minor Update"
+  hotfixes don't count) when it is less than 30 days old. Otherwise they cover
+  the API's default last 30 days, and the query leaves `min_unix_timestamp`
+  out on purpose: deadlock-api precomputes the default window, while long
+  custom windows time out upstream. The home page says which window is shown.
 - **Rates** are computed in the app from the API's totals (wins, losses,
   matches).
-- **Tier list:** heroes need `MIN_HERO_MATCHES` (100,000) matches this patch.
+- **Tier list:** heroes need `MIN_HERO_MATCHES` (100,000) matches in the window.
   Tiers by win rate: S at 54% or more, A 52%, B 50%, C 48%, otherwise D
   (`TIER_CUTS`).
 - **Matchups, synergies and ability routes** need `MIN_PAIR_MATCHES` (10,000)
@@ -184,7 +191,7 @@ Refresh them from the live API with:
 npm run fixtures:refresh
 ```
 
-That downloads a snapshot of the current patch into `design/data/` and rebuilds
+That downloads a snapshot of the current stats window into `design/data/` and rebuilds
 `src/api/fixtures/`. The sample player is kept from the previous snapshot; to
 replace it, run the steps by hand:
 
