@@ -1,31 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { usePlayerSearch } from '../composables/usePlayerSearch'
 
+withDefaults(defineProps<{ inputId?: string; large?: boolean }>(), { inputId: 'site-search', large: false })
 const { t } = useI18n()
-const router = useRouter()
-const query = ref('')
-const MAX_ACCOUNT_ID = 0xffffffff
-/** 32-bit account ids only; larger numbers are SteamID64 and go through search. */
-function isAccountId(q: string): boolean {
-  if (!/^\d{1,10}$/.test(q)) return false
-  const n = Number(q)
-  return n > 0 && n <= MAX_ACCOUNT_ID
-}
-
-function submit() {
-  const q = query.value.trim()
-  if (!q) return
-  if (isAccountId(q)) router.push({ name: 'player', params: { accountId: q } })
-  else router.push({ name: 'search', query: { q } })
-}
+const { query, submit } = usePlayerSearch()
 </script>
 
 <template>
-  <form class="sbox" role="search" @submit.prevent="submit">
-    <label for="site-search" class="sr">{{ t('search.label') }}</label>
-    <input id="site-search" v-model="query" type="search" :placeholder="t('search.placeholder')" autocomplete="off" />
+  <form class="sbox" :class="{ large }" role="search" @submit.prevent="submit">
+    <label :for="inputId" class="sr">{{ t('search.label') }}</label>
+    <input :id="inputId" v-model="query" type="search" :placeholder="t('search.placeholder')" autocomplete="off" />
     <button type="submit">{{ t('search.submit') }}</button>
   </form>
 </template>
@@ -71,5 +56,20 @@ button:hover {
 button:focus-visible {
   outline-offset: -4px;
   outline-color: var(--pg);
+}
+.sbox.large {
+  flex: 1 1 auto;
+  margin-left: 0;
+  max-width: 640px;
+}
+.large input {
+  height: 52px;
+  padding: 0 14px;
+  font-size: 16px;
+}
+.large button {
+  height: 52px;
+  padding: 0 22px;
+  font-size: 14px;
 }
 </style>

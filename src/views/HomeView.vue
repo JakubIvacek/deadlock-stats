@@ -14,6 +14,7 @@ import PickBar from '../components/PickBar.vue'
 import SectionHead from '../components/SectionHead.vue'
 import Skeleton from '../components/Skeleton.vue'
 import WinBar from '../components/WinBar.vue'
+import FindProfile from '../components/home/FindProfile.vue'
 import HeroBoard from '../components/home/HeroBoard.vue'
 import LeaderboardTeaser from '../components/home/LeaderboardTeaser.vue'
 import PatchCard from '../components/home/PatchCard.vue'
@@ -46,6 +47,7 @@ function retry() {
         <div class="p band"><Skeleton :rows="5" :row-height="40" /></div>
         <div class="p band"><Skeleton :rows="5" :row-height="40" /></div>
       </div>
+      <FindProfile />
       <div class="p"><Skeleton :rows="14" :row-height="32" /></div>
     </template>
     <template v-if="data && summary">
@@ -67,6 +69,7 @@ function retry() {
         </Panel>
       </div>
       <p class="note thr">{{ t('home.threshold', { n: num(MIN_HERO_MATCHES), window: t(data.window.fromPatch ? 'home.windowShortPatch' : 'home.windowShortRolling') }) }}</p>
+      <FindProfile />
       <div class="cols">
         <div class="grow">
           <SectionHead id="tier-list" :title="t('home.tierList')" :aside="t('home.sortHint')">

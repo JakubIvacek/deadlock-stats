@@ -96,6 +96,10 @@ anonymized sample account.
 - **Player profile** (`/players/:accountId`): rank, recent matches with form,
   per-hero stats, frequent teammates and whether the account is tracked.
   Search by name, account ID, SteamID64 or profile URL.
+- **Players** (`/players`): search, favorites (star a profile) and the last 8
+  profiles you viewed, kept in this browser only. Pick two and open
+  `/compare?a=<id>&b=<id>` for a side-by-side of rank, win rate, KDA and the
+  heroes both have played.
 - **Honest about data**: every threshold is shown where it applies, and parts
   that fail to load say so instead of showing up as empty.
 - **Fixture mode**: runs fully offline on a bundled data snapshot.

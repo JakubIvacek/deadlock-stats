@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getPlayerProfile } from '../api'
+import { snapshotOf, usePlayerLists } from '../composables/usePlayerLists'
 import { useAsync } from '../composables/useAsync'
 import { kda, num, pct } from '../utils/format'
 import { rankLabel } from '../utils/rank'
 import { summarizeMatches } from '../utils/player'
+import AvatarMark from '../components/AvatarMark.vue'
 import DegradedNote from '../components/DegradedNote.vue'
 import AsyncView from '../components/AsyncView.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -17,6 +19,7 @@ import Panel from '../components/Panel.vue'
 import SectionHead from '../components/SectionHead.vue'
 import Skeleton from '../components/Skeleton.vue'
 import StatStrip from '../components/StatStrip.vue'
+import FavoriteButton from '../components/player/FavoriteButton.vue'
 import MatchesTable from '../components/player/MatchesTable.vue'
 
 const { t } = useI18n()
@@ -25,6 +28,12 @@ const accountId = computed(() => Number(route.params.accountId))
 const MAX_ACCOUNT_ID = 0xffffffff
 const validId = computed(() => Number.isInteger(accountId.value) && accountId.value > 0 && accountId.value <= MAX_ACCOUNT_ID)
 const { data, loading, error, reload } = useAsync(() => (validId.value ? getPlayerProfile(accountId.value) : Promise.resolve(null)))
+const { recordRecent } = usePlayerLists()
+const snapshot = computed(() => (data.value ? snapshotOf(data.value) : null))
+// A successful load counts as "viewed"; the list is stored locally, no extra requests.
+watch(snapshot, (snap) => {
+  if (snap) recordRecent(snap)
+})
 const RECENT_MATCHES = 20
 const recent = computed(() => data.value?.matches.slice(0, RECENT_MATCHES) ?? [])
 const summary = computed(() => (data.value ? summarizeMatches(recent.value) : null))
@@ -63,13 +72,17 @@ const rankFromMatch = computed(() => !!data.value?.degraded.includes('rank') && 
           <img v-if="rank?.imageUrl" :src="rank.imageUrl" :alt="t('player.rankBadge', { rank: rankLabel(rank) })" width="72" height="72" class="rk" />
           <div class="who">
             <div class="nm">
-              <img v-if="data.avatarUrl" :src="data.avatarUrl" alt="" width="28" height="28" class="av" />
-              <h1 id="pl-h1" class="d">{{ data.name }}</h1>
+              <AvatarMark :url="data.avatarUrl" :name="data.name" :size="28" />
+              <h1 id="pl-h1" class="d" :title="data.name">{{ data.name }}</h1>
             </div>
             <span v-if="rank" class="rankname">{{ rankLabel(rank) }}</span>
             <span v-else class="note">{{ t('player.unranked') }}</span>
             <span v-if="rankTrend" class="note">{{ t('player.kpi.rankTrend', { dir: t(`player.${rankTrend.dir}`), from: rankTrend.from, n: recent.length }) }}</span>
             <span class="note m">{{ t('player.accountId', { id: data.accountId }) }}</span>
+          <div v-if="snapshot" class="acts">
+            <FavoriteButton :snapshot="snapshot" />
+            <RouterLink class="btn ghost" :to="{ name: 'compare', query: { a: String(data.accountId) } }">{{ t('compare.action') }}</RouterLink>
+          </div>
           </div>
         </div>
         <StatStrip v-if="hasMatches" class="strip">
@@ -164,8 +177,19 @@ const rankFromMatch = computed(() => !!data.value?.degraded.includes('rank') && 
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  flex: 1 1 340px;
+  flex: 1 1 420px;
   min-width: 0;
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+}
+.acts .btn:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
 }
 .rk {
   flex: none;
@@ -181,21 +205,22 @@ const rankFromMatch = computed(() => !!data.value?.degraded.includes('rank') && 
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.av {
-  border: 1px solid var(--rule);
+  min-width: 0;
 }
 h1 {
   font-size: 32px;
   line-height: 1.1;
   color: var(--brass);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 .rankname {
   font-size: 14px;
 }
 .strip {
-  flex: 999 1 640px;
+  flex: 2 1 620px;
 }
 .cov {
   display: flex;
@@ -216,7 +241,15 @@ h1 {
 }
 @container pg (max-width: 639px) {
   h1 {
-    font-size: 26px;
+    font-size: 24px;
+  }
+  .rk {
+    width: 52px;
+    height: 52px;
+  }
+  .id {
+    gap: 10px;
+    padding: 12px;
   }
 }
 </style>
