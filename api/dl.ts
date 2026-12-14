@@ -12,6 +12,7 @@ const TIMEOUT_MS = 25_000
 const META_TTL_S = 15 * 60
 const ASSET_TTL_S = 24 * 60 * 60
 const STALE_S = 60 * 60
+const STALE_IF_ERROR_S = 24 * 60 * 60
 
 const ROUTES: readonly { pattern: RegExp; ttl: number }[] = [
   { pattern: /^\/v1\/assets\/(heroes|items|ranks)$/, ttl: ASSET_TTL_S },
@@ -73,7 +74,8 @@ export async function GET(request: Request): Promise<Response> {
       'content-type': res.headers.get('content-type') ?? 'application/json',
       // Browser: 5 min (matches the in-app cache). Vercel CDN: TTL, then serve stale while refreshing.
       'cache-control': 'public, max-age=300',
-      'cdn-cache-control': `public, s-maxage=${target.ttl}, stale-while-revalidate=${STALE_S}`,
+      // stale-if-error: keep serving the last good copy while deadlock-api returns 5xx.
+      'cdn-cache-control': `public, s-maxage=${target.ttl}, stale-while-revalidate=${STALE_S}, stale-if-error=${STALE_IF_ERROR_S}`,
     },
   })
 }
