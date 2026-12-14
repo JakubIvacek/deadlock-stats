@@ -32,9 +32,19 @@ export interface HeroMetaRow {
 
 export interface Patch {
   title: string
-  /** ISO date (YYYY-MM-DD) parsed from the patch TITLE, never the forum pub_date. */
+  /** ISO date (YYYY-MM-DD): from the TITLE when it has one, else the Steam post date. Never the forum pub_date. */
   date: string
   url: string
+  /** "Minor Update" hotfixes: shown in the list, but they do not start a new stats window. */
+  minor: boolean
+}
+
+/** Time range every analytics number covers. */
+export interface StatsWindow {
+  /** ISO date the window starts. */
+  since: string
+  /** true: since the last gameplay patch. false: the API's rolling last 30 days (patch is older). */
+  fromPatch: boolean
 }
 
 export interface LeaderboardEntry {
@@ -50,7 +60,9 @@ export interface HomeData {
   patches: Patch[]
   /** Days between patch.date and now. */
   patchAgeDays: number
-  /** Sum of hero appearances this patch (as returned by hero-stats). */
+  /** Range all stats on the page cover. */
+  window: StatsWindow
+  /** Sum of hero appearances in the stats window (as returned by hero-stats). */
   totalHeroMatches: number
   /** Sorted by win rate, highest first. Only heroes meeting MIN_HERO_MATCHES. */
   heroes: HeroMetaRow[]
@@ -152,7 +164,7 @@ export interface HeroPageData {
   /** Names of heroes dropped from matchups / synergies for having < MIN_PAIR_MATCHES. */
   hiddenPairs: { matchups: string[]; synergies: string[] }
   /** Parts that failed to load and were replaced by empty data (UI shows "couldn't load", not "none"). */
-  degraded: ('counters' | 'synergies' | 'builds')[]
+  degraded: ('counters' | 'synergies' | 'builds' | 'routes')[]
 }
 
 export interface Rank {

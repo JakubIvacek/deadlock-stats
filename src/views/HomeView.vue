@@ -66,7 +66,7 @@ function retry() {
           <SpotCard :label="t('home.longOdds')" :row="summary.longOdds" :metric="t('home.longOddsMetric', { n: count })" />
         </Panel>
       </div>
-      <p class="note thr">{{ t('home.threshold', { n: num(MIN_HERO_MATCHES) }) }}</p>
+      <p class="note thr">{{ t('home.threshold', { n: num(MIN_HERO_MATCHES), window: t(data.window.fromPatch ? 'home.windowShortPatch' : 'home.windowShortRolling') }) }}</p>
       <div class="cols">
         <div class="grow">
           <SectionHead id="tier-list" :title="t('home.tierList')" :aside="t('home.sortHint')">

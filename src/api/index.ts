@@ -7,7 +7,7 @@
  * src/config.ts applied. Failures throw ApiError.
  * In DATA_MODE === 'fixtures' they resolve from local fixture data with no network.
  */
-import { MIN_HERO_MATCHES, MIN_PAIR_MATCHES } from '../config'
+import { MIN_HERO_MATCHES } from '../config'
 import {
   ApiError,
   type Hero,
@@ -18,6 +18,7 @@ import {
   type Patch,
   type PlayerProfile,
   type PlayerSearchResult,
+  type StatsWindow,
 } from '../types/deadlock'
 import type {
   RawAbilityOrder,
@@ -35,7 +36,7 @@ import type {
   RawSteamProfile,
   RawSynergyStat,
 } from '../types/raw'
-import { daysSince, isoDateToUnix, sortPatches } from '../utils/patch'
+import { daysSince, isoDateToUnix, sortPatches, statsWindow } from '../utils/patch'
 import { rankFromBadge } from '../utils/rank'
 import { parseSearchInput } from '../utils/steamId'
 import { includeStatHeroes, loadAssets } from './assets'
@@ -93,15 +94,15 @@ async function orEmptyOn404<T>(p: Promise<T[]>): Promise<T[]> {
 }
 
 async function loadPatches(): Promise<Patch[]> {
-  const patches = sortPatches(await getJson<RawPatch[]>('/v1/patches'))
-  if (patches.length === 0) throw new ApiError('No patch with a dated title found', 502)
+  const patches = sortPatches(await getJson<RawPatch[]>('/v2/patches'))
+  if (patches.length === 0) throw new ApiError('No dated patch found', 502)
   return patches
 }
 
-/** Filter shared by every analytics query: current patch only (date from the patch TITLE). */
-const sinceQuery = (patch: Patch) => ({ min_unix_timestamp: isoDateToUnix(patch.date) })
+/** Filter shared by every analytics query. Omitted for the API's default 30 days (precomputed upstream: fast). */
+const sinceQuery = (window: StatsWindow) => (window.fromPatch ? { min_unix_timestamp: isoDateToUnix(window.since) } : {})
 
-const heroStatsOf = (patch: Patch) => getJson<RawHeroStat[]>('/v1/analytics/hero-stats', sinceQuery(patch))
+const heroStatsOf = (window: StatsWindow) => getJson<RawHeroStat[]>('/v1/analytics/hero-stats', sinceQuery(window))
 
 /** Current patch only (cheap: /v1/patches, cached). Used by the app header on every route. */
 export async function getCurrentPatch(): Promise<Patch> {
@@ -117,9 +118,10 @@ export async function getHeroes(): Promise<Hero[]> {
 export async function getHomeData(region: LeaderboardRegion = 'Europe'): Promise<HomeData> {
   const [base, patches] = await Promise.all([loadAssets(), loadPatches()])
   const patch = patches[0]
+  const window = statsWindow(patches)
   const degraded: 'leaderboard'[] = []
   const [stats, board] = await Promise.all([
-    heroStatsOf(patch),
+    heroStatsOf(window),
     soft(getJson<RawLeaderboard>(`/v1/leaderboard/${region}`), { entries: [] }, 'leaderboard', degraded),
   ])
   const assets = includeStatHeroes(base, stats, MIN_HERO_MATCHES)
@@ -127,6 +129,7 @@ export async function getHomeData(region: LeaderboardRegion = 'Europe'): Promise
     patch,
     patches,
     patchAgeDays: daysSince(patch.date),
+    window,
     totalHeroMatches: totalHeroMatches(stats),
     heroes: buildTierList(stats, assets, MIN_HERO_MATCHES),
     leaderboard: mapLeaderboard(board, assets),
@@ -146,20 +149,22 @@ export async function getLeaderboard(region: LeaderboardRegion): Promise<Leaderb
 /** Hero page + items/builds page data. Resolves null for an unknown slug. */
 export async function getHeroPage(slug: string): Promise<HeroPageData | null> {
   const [base, patches] = await Promise.all([loadAssets(), loadPatches()])
-  const patch = patches[0]
-  const stats = await heroStatsOf(patch)
+  const window = statsWindow(patches)
+  const stats = await heroStatsOf(window)
   const assets = includeStatHeroes(base, stats, MIN_HERO_MATCHES)
   const hero = assets.heroBySlug.get(slug.trim().toLowerCase())
   if (!hero) return null
-  const since = sinceQuery(patch)
-  const pairQuery = { ...since, min_matches: MIN_PAIR_MATCHES }
+  const since = sinceQuery(window)
+  // No min_matches: the API default (20) is the precomputed query; mappers apply MIN_PAIR_MATCHES.
+  const pairQuery = since
   // Lower floor so the pooled route baseline covers most 16-point games (mapRoutes applies MIN_PAIR_MATCHES to routes).
   const routeQuery = { ...since, min_matches: ROUTE_BASELINE_MIN_MATCHES, hero_id: hero.id }
   const degraded: HeroPageData['degraded'] = []
   // counter/synergy endpoints have no hero filter: one cached response serves every hero page.
   const [itemStats, routesRaw, counters, synergies, builds] = await Promise.all([
     getJson<RawItemStat[]>('/v1/analytics/item-stats', { ...since, hero_id: hero.id }),
-    getJson<RawAbilityOrder[]>('/v1/analytics/ability-order-stats', routeQuery),
+    // Optional: a cold ability-order query can exceed the upstream 20s cutoff; the page still renders.
+    soft(getJson<RawAbilityOrder[]>('/v1/analytics/ability-order-stats', routeQuery), [], 'routes', degraded),
     soft(getJson<RawCounterStat[]>('/v1/analytics/hero-counter-stats', pairQuery), null, 'counters', degraded),
     soft(getJson<RawSynergyStat[]>('/v1/analytics/hero-synergy-stats', pairQuery), null, 'synergies', degraded),
     soft(

@@ -7,7 +7,7 @@
  * Reached as /api/dl/<upstream path>?<query> (vercel.json rewrites it to ?path=...).
  */
 const UPSTREAM = 'https://api.deadlock-api.com'
-const TIMEOUT_MS = 15_000
+const TIMEOUT_MS = 25_000
 
 const META_TTL_S = 15 * 60
 const ASSET_TTL_S = 24 * 60 * 60
@@ -15,7 +15,7 @@ const STALE_S = 60 * 60
 
 const ROUTES: readonly { pattern: RegExp; ttl: number }[] = [
   { pattern: /^\/v1\/assets\/(heroes|items|ranks)$/, ttl: ASSET_TTL_S },
-  { pattern: /^\/v1\/patches$/, ttl: META_TTL_S },
+  { pattern: /^\/v[12]\/patches$/, ttl: META_TTL_S },
   { pattern: /^\/v1\/builds$/, ttl: META_TTL_S },
   { pattern: /^\/v1\/leaderboard\/(Europe|NAmerica|SAmerica|Asia|Oceania)$/, ttl: META_TTL_S },
   {

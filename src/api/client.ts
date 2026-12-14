@@ -10,7 +10,7 @@ import {
   persistedSet,
 } from './cache'
 
-const FETCH_TIMEOUT_MS = 12_000
+const FETCH_TIMEOUT_MS = 25_000
 const MAX_CONCURRENT = 6
 /** Longest Retry-After we are willing to wait for before the single automatic retry. */
 const MAX_RETRY_WAIT_S = 5

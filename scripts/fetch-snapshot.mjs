@@ -5,18 +5,17 @@
  *   node scripts/fetch-snapshot.mjs <snapshot-dir> [--player <account id>]
  *   e.g. npm run fixtures:refresh            (snapshot + regenerate src/api/fixtures)
  *
- * Queries mirror what src/api/index.ts sends (current patch only, date from the patch TITLE).
+ * Queries mirror what src/api/index.ts sends (stats window from statsWindow() in src/utils/patch.ts).
  * Without --player the existing player-*.json files are kept (they are anonymized later anyway).
  * The snapshot holds real player names: design/data/ is git-ignored, keep it that way.
  * Needs Node >= 22.18 (imports the TS patch helpers directly).
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { isoDateToUnix, sortPatches } from '../src/utils/patch.ts'
+import { isoDateToUnix, sortPatches, statsWindow } from '../src/utils/patch.ts'
 import { FIXTURE_HEROES } from './fixture-heroes.mjs'
 
 const API = 'https://api.deadlock-api.com'
-const PAIR_FLOOR = 5000 // below MIN_PAIR_MATCHES on purpose: make-fixtures keeps some hidden rows
 const ROUTE_FLOOR = 1000 // ROUTE_BASELINE_MIN_MATCHES in src/api/index.ts
 const BUILDS_LIMIT = 10
 const REGIONS = { eu: 'Europe', namerica: 'NAmerica', samerica: 'SAmerica', asia: 'Asia', oceania: 'Oceania' }
@@ -57,18 +56,19 @@ async function save(name, path, query) {
   return data
 }
 
-const patches = await save('patches.json', '/v1/patches')
-const current = sortPatches(patches)[0]
-if (!current) throw new Error('No patch with a dated title found')
-const since = { min_unix_timestamp: isoDateToUnix(current.date) }
-console.error(`current patch ${current.date}`)
+const patches = await save('patches.json', '/v2/patches')
+const sorted = sortPatches(patches)
+if (sorted.length === 0) throw new Error('No dated patch found')
+const window = statsWindow(sorted)
+const since = window.fromPatch ? { min_unix_timestamp: isoDateToUnix(window.since) } : {}
+console.error(`latest update ${sorted[0].date}, stats since ${window.since}${window.fromPatch ? ' (patch)' : ' (API default 30 days)'}`)
 
 await save('heroes.json', '/v1/assets/heroes')
 await save('items.json', '/v1/assets/items')
 await save('ranks.json', '/v1/assets/ranks')
 await save('hero-stats.json', '/v1/analytics/hero-stats', since)
-await save('hero-counter-stats.json', '/v1/analytics/hero-counter-stats', { ...since, min_matches: PAIR_FLOOR })
-await save('hero-synergy-stats.json', '/v1/analytics/hero-synergy-stats', { ...since, min_matches: PAIR_FLOOR })
+await save('hero-counter-stats.json', '/v1/analytics/hero-counter-stats', since)
+await save('hero-synergy-stats.json', '/v1/analytics/hero-synergy-stats', since)
 
 for (const [prefix, heroId] of FIXTURE_HEROES) {
   await save(`${prefix}-item-stats.json`, '/v1/analytics/item-stats', { ...since, hero_id: heroId })

@@ -6,7 +6,7 @@ export const API_BASE = 'https://api.deadlock-api.com'
  */
 export const META_BASE: string = import.meta.env.VITE_META_BASE ?? '/api/dl'
 /** Must stay in sync with the allowlist in api/dl.ts. */
-export const META_ROUTE = /^\/v1\/(patches|builds|assets\/|leaderboard\/|analytics\/)/
+export const META_ROUTE = /^\/v(1\/(patches|builds|assets\/|leaderboard\/|analytics\/)|2\/patches)/
 
 /** Heroes need this many matches this patch to appear in callouts / tier list. */
 export const MIN_HERO_MATCHES = 100_000

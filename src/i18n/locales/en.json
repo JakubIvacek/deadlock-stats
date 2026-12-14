@@ -24,7 +24,11 @@
     "noResultsBody": "Check the spelling, or try the numeric account ID or a SteamID64."
   },
   "footer": {
-    "disclaimer": "Not affiliated with Valve. Data:"
+    "navLabel": "Footer",
+    "disclaimer": "Unofficial fan tool, not affiliated with Valve. Data: {link}",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "github": "GitHub"
   },
   "common": {
     "loading": "Loading",
@@ -74,12 +78,15 @@
   },
   "home": {
     "title": "Deadlock hero tier list and stats",
-    "currentPatch": "Current patch, day {day}",
-    "patchBody": "Update {title}. All stats on this site cover this patch.",
+    "currentPatch": "Latest update, day {day}",
+    "patchBody": "{title}. Stats cover {window}.",
+    "windowPatch": "the last gameplay patch, since {date}",
+    "windowRolling": "the last 30 days, since {date}",
+    "windowShortPatch": "this patch",
+    "windowShortRolling": "last 30 days",
     "patchNotes": "Read the patch notes",
     "kpi": {
       "matches": "Hero matches",
-      "thisPatch": "this patch",
       "median": "Median win",
       "ofHeroes": "of {n} heroes",
       "strong": "52%+ win",
@@ -97,7 +104,7 @@
     "sleeperMetric": "win rate, best of the 10 least-picked",
     "longOdds": "Long odds",
     "longOddsMetric": "win rate, lowest of {n}",
-    "threshold": "Every hero listed has at least {n} matches this patch. Ties at two decimals run by more matches.",
+    "threshold": "Every hero listed has at least {n} matches ({window}). Ties at two decimals run by more matches.",
     "tierList": "Hero tier list",
     "sortHint": "Sort with the column headers.",
     "allHeroes": "All {n} heroes",
@@ -305,6 +312,7 @@
     "counters": "matchups",
     "synergies": "synergies",
     "builds": "community builds",
+    "routes": "ability orders",
     "heroStats": "hero stats",
     "rank": "the rank",
     "teammates": "teammates",
@@ -319,5 +327,37 @@
     "panelTitle": "{region}, top {n}",
     "empty": "No ranked players listed for {region}",
     "emptyBody": "The data service returned an empty board for this region."
+  },
+  "legal": {
+    "navLabel": "Legal",
+    "effective": "Effective from {date}.",
+    "date": "2026-12-14"
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "whatTitle": "What Deadlock Stats is",
+    "whatBody": "Deadlock Stats is an unofficial, fan-made tool for browsing Deadlock statistics. It is not created, sponsored, or endorsed by Valve Corporation. Deadlock and related trademarks belong to Valve Corporation.",
+    "dataTitle": "Data source",
+    "dataBody": "All displayed statistics (heroes, items, ranks, player profiles, leaderboards) come from the public {api}. Deadlock Stats only displays this data. It doesn't alter it and doesn't guarantee its accuracy, completeness, or availability. deadlock-api.com is an independent project; if it is slow or unavailable, this app can't do anything about it.",
+    "warrantyTitle": "No warranty",
+    "warrantyBody": "The app is provided \"as is\", free of charge, without any warranty. It is not intended as the sole source of truth for competitive or commercial decisions.",
+    "contactTitle": "Contact",
+    "contactBody": "Questions, bugs, or suggestions belong on {github}."
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "noAccountTitle": "No account, no personal data",
+    "noAccountBody": "Deadlock Stats has no accounts, sign-up, or login, and no database of its own. It doesn't collect or store personal data about you.",
+    "requestsTitle": "External requests",
+    "requestsBody": "Hero, item, patch, and leaderboard statistics are requested through our own cache proxy ({proxy}), a serverless function on Vercel that forwards the request to {api} and caches the answer so many visitors share one upstream call. The proxy forwards only the data query, nothing about you. Vercel, like any host, may keep standard request logs such as IP addresses for operations and security.",
+    "requestsPlayer": "When you open a player page, your browser calls deadlock-api.com directly, including the account ID you searched for. That request does not pass through our servers, and deadlock-api.com handles it under its own terms.",
+    "storageTitle": "What is stored in your browser",
+    "storageIntro": "The app stores only a cache of static game data in your browser's {code}:",
+    "storageItem1": "the hero, item, and rank lists (names and icons), kept for speed since they rarely change (kept for up to 24 hours).",
+    "storageOutro": "Nothing in it identifies you. It stays in your browser, is never sent anywhere by the app, and you can clear it any time via your browser's site data settings.",
+    "noCookiesTitle": "No cookies, no analytics",
+    "noCookiesBody": "The app uses no cookies, tracking pixels, or third-party analytics tools.",
+    "contactTitle": "Contact",
+    "contactBody": "Privacy questions belong on {github}."
   }
 }

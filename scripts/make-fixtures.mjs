@@ -38,7 +38,7 @@ const write = (name, data) => writeFileSync(join(outDir, name), JSON.stringify(d
 write('heroes.json', trimHeroes(read('heroes.json')))
 write('items.json', trimItems(read('items.json')))
 write('ranks.json', trimRanks(read('ranks.json')))
-write('patches.json', read('patches.json').map((p) => pick(p, ['title', 'pub_date', 'link'])))
+write('patches.json', read('patches.json').map((p) => pick(p, ['title', 'pub_date', 'link', 'source'])))
 
 const heroStatKeys = ['hero_id', 'wins', 'losses', 'matches', 'total_kills', 'total_deaths', 'total_assists', 'total_net_worth']
 write('hero-stats.json', read('hero-stats.json').map((r) => pick(r, heroStatKeys)))

@@ -1,4 +1,4 @@
-import type { Patch } from '../types/deadlock'
+import type { Patch, StatsWindow } from '../types/deadlock'
 
 const TITLE_DATE = /(\d{1,2})-(\d{1,2})-(\d{4})/
 const DAY_S = 86_400
@@ -30,12 +30,58 @@ export function daysSince(date: string, nowMs: number = Date.now()): number {
   return Math.max(0, Math.floor((nowMs - isoDateToUnix(date) * 1000) / DAY_MS))
 }
 
-/** Newest patch first, by TITLE date. Entries without a parseable date are dropped. */
-export function sortPatches(raw: { title: string; link?: string }[]): Patch[] {
+/** Steam news posts that are game updates ("Halloween 2026 + Gameplay Update", "Minor Update - 11-30-2026"). */
+const UPDATE_TITLE = /update/i
+const MINOR_TITLE = /minor/i
+/** The API's analytics default: the last 30 days. */
+export const DEFAULT_WINDOW_DAYS = 30
+
+interface RawPatchLike {
+  title: string
+  link?: string
+  pub_date?: string
+  source?: string
+}
+
+/** Patch date: the TITLE date when present; else the Steam post date (forum dates are unreliable reposts). */
+function patchDate(p: RawPatchLike): string | null {
+  const fromTitle = parsePatchTitleDate(p.title)
+  if (fromTitle) return fromTitle
+  if (p.source !== 'steam' || !UPDATE_TITLE.test(p.title) || !p.pub_date) return null
+  const ms = Date.parse(p.pub_date)
+  return Number.isNaN(ms) ? null : new Date(ms).toISOString().slice(0, 10)
+}
+
+/**
+ * Newest patch first. Accepts /v1/patches (forum only) and /v2/patches (forum + Steam news).
+ * Steam posts that are not updates (news, events) are dropped, as are entries without a date.
+ * The same date from both sources is kept once (forum first: it links the full notes).
+ */
+export function sortPatches(raw: readonly RawPatchLike[]): Patch[] {
+  const seen = new Set<string>()
   return raw
     .flatMap((p) => {
-      const date = parsePatchTitleDate(p.title)
-      return date ? [{ title: p.title, date, url: p.link ?? '' }] : []
+      const date = patchDate(p)
+      return date ? [{ title: p.title.trim(), date, url: p.link ?? '', minor: MINOR_TITLE.test(p.title), forum: p.source !== 'steam' }] : []
     })
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : Number(b.forum) - Number(a.forum)))
+    .filter((p) => {
+      const key = `${p.date}|${p.minor}`
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    .map(({ title, date, url, minor }) => ({ title, date, url, minor }))
+}
+
+/**
+ * Stats cover the latest gameplay (non-minor) patch when it is younger than the API's
+ * default window; otherwise the API's rolling 30 days. Leaving the timestamp out on purpose:
+ * default-window queries are precomputed upstream, custom long windows time out (Cloudflare 504).
+ */
+export function statsWindow(patches: readonly Patch[], nowMs: number = Date.now()): StatsWindow {
+  const major = patches.find((p) => !p.minor)
+  const defaultSince = new Date(nowMs - DEFAULT_WINDOW_DAYS * DAY_MS).toISOString().slice(0, 10)
+  if (major && major.date > defaultSince) return { since: major.date, fromPatch: true }
+  return { since: defaultSince, fromPatch: false }
 }

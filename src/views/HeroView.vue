@@ -109,7 +109,8 @@ const callouts = computed(() => {
           </Panel>
         </SectionHead>
         <SectionHead id="ab-h" :title="t('hero.abilityOrder')">
-          <AbilityRoutes :routes="data.routes" :abilities="data.abilities" :route-length="data.routeLength" :baseline="data.routeBaseline" />
+          <Panel v-if="data.degraded.includes('routes')"><DegradedNote part="routes" @retry="reload" /></Panel>
+          <AbilityRoutes v-else :routes="data.routes" :abilities="data.abilities" :route-length="data.routeLength" :baseline="data.routeBaseline" />
         </SectionHead>
       </div>
       <SectionHead id="mu-h" :title="t('hero.matchups')" :aside="t('hero.matchupNote', { n: num(MIN_PAIR_MATCHES) })">

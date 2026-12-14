@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { HomeData } from '../../types/deadlock'
 import type { HomeSummary } from '../../utils/heroStats'
@@ -6,8 +7,12 @@ import { compact, isoDate, pct } from '../../utils/format'
 import BrassFrame from '../BrassFrame.vue'
 import KpiStat from '../KpiStat.vue'
 
-defineProps<{ data: HomeData; summary: HomeSummary }>()
+const props = defineProps<{ data: HomeData; summary: HomeSummary }>()
 const { t } = useI18n()
+const windowText = computed(() =>
+  t(props.data.window.fromPatch ? 'home.windowPatch' : 'home.windowRolling', { date: isoDate(props.data.window.since) }),
+)
+const windowShort = computed(() => t(props.data.window.fromPatch ? 'home.windowShortPatch' : 'home.windowShortRolling'))
 </script>
 
 <template>
@@ -16,10 +21,10 @@ const { t } = useI18n()
       <div class="top">
         <span class="eyebrow">{{ t('home.currentPatch', { day: data.patchAgeDays }) }}</span>
         <h2 id="pc-h" class="d date">{{ isoDate(data.patch.date) }}</h2>
-        <p class="note body">{{ t('home.patchBody', { title: data.patch.title }) }}</p>
+        <p class="note body">{{ t('home.patchBody', { title: data.patch.title, window: windowText }) }}</p>
       </div>
       <div class="kpis">
-        <KpiStat bare :label="t('home.kpi.matches')" :value="compact(data.totalHeroMatches)" :sub="t('home.kpi.thisPatch')" />
+        <KpiStat bare :label="t('home.kpi.matches')" :value="compact(data.totalHeroMatches)" :sub="windowShort" />
         <KpiStat bare :label="t('home.kpi.median')" :value="pct(summary.medianWin, 2)" :sub="t('home.kpi.ofHeroes', { n: data.heroes.length })" />
         <KpiStat bare :label="t('home.kpi.strong')" :value="summary.strongCount" :sub="t('home.kpi.strongSub')" />
         <KpiStat bare :label="t('home.kpi.weak')" :value="summary.weakCount" :sub="t('home.kpi.weakSub')" />

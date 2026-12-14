@@ -51,7 +51,8 @@ async function route(path: string, q: URLSearchParams): Promise<Json | undefined
     case '/v1/assets/heroes': return files.heroes()
     case '/v1/assets/items': return files.items()
     case '/v1/assets/ranks': return files.ranks()
-    case '/v1/patches': return files.patches()
+    case '/v1/patches':
+    case '/v2/patches': return files.patches()
     case '/v1/analytics/hero-stats': return files.heroStats()
     case '/v1/analytics/item-stats': return byHero(await files.itemStats(), q.get('hero_id'))
     case '/v1/analytics/ability-order-stats': return byHero(await files.abilityOrder(), q.get('hero_id'))

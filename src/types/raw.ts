@@ -45,6 +45,8 @@ export interface RawPatch {
   title: string
   pub_date?: string
   link?: string
+  /** /v2/patches: 'forum' (changelog threads) or 'steam' (Steam news). */
+  source?: string
 }
 
 export interface RawHeroStat {
