@@ -15,6 +15,8 @@ export const router = createRouter({
     { path: '/leaderboard', name: 'leaderboard', component: () => import('./views/LeaderboardView.vue') },
     { path: '/players/:accountId', name: 'player', component: () => import('./views/PlayerView.vue') },
     { path: '/search', name: 'search', component: () => import('./views/SearchView.vue') },
+    { path: '/terms', name: 'terms', component: () => import('./views/TermsView.vue') },
+    { path: '/privacy', name: 'privacy', component: () => import('./views/PrivacyView.vue') },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./views/NotFoundView.vue') },
   ],
 })
