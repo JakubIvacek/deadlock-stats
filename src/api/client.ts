@@ -91,14 +91,16 @@ async function toApiError(res: Response, path: string): Promise<ApiError> {
 /**
  * Meta routes try the cached proxy first. deadlock-api times out some heavy analytics
  * queries from the proxy's data-centre IPs (Cloudflare 504), so a proxy 5xx or network
- * failure falls back to calling deadlock-api directly from the browser.
+ * failure falls back to calling deadlock-api directly from the browser. So does a 429:
+ * rate limits are per IP (match metadata not yet in deadlock-api's store comes from Steam
+ * at 3 req/h per IP), and the proxy's one IP is shared by every visitor.
  */
 async function fetchPreferProxy(path: string): Promise<Response> {
   const direct = `${API_BASE}${path}`
   if (!META_ROUTE.test(path) || META_BASE === API_BASE) return fetchOnce(direct)
   try {
     const res = await fetchOnce(`${META_BASE}${path}`)
-    if (res.status < 500) return res
+    if (res.status < 500 && res.status !== 429) return res
   } catch {
     /* proxy unreachable: fall through to the direct call */
   }
@@ -140,6 +142,21 @@ export function getJson<T>(path: string, query: Query = {}, ttlMs: number = DATA
   return dedupe(full, async () => {
     const data = await transport<T>(full)
     memorySet(full, data, ttlMs)
+    return data
+  })
+}
+
+/**
+ * Like getJson, but only the trimmed result is cached: for large responses where the
+ * app reads a small part (match metadata is ~1 MB, the mapper needs a few KB).
+ */
+export function getJsonTrimmed<TRaw, T>(path: string, trim: (raw: TRaw) => T, ttlMs: number = DATA_TTL_MS): Promise<T> {
+  const key = `trim:${path}`
+  const hit = memoryGet<T>(key)
+  if (hit !== undefined) return Promise.resolve(hit)
+  return dedupe(key, async () => {
+    const data = trim(await transport<TRaw>(path))
+    memorySet(key, data, ttlMs)
     return data
   })
 }

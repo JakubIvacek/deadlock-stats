@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { PlayerMatch } from '../../types/deadlock'
 import { duration, kda, num, unixDateTime } from '../../utils/format'
@@ -11,8 +12,20 @@ import PickBar from '../PickBar.vue'
 import RankBadge from '../RankBadge.vue'
 import WinLossMark from '../WinLossMark.vue'
 
-const props = defineProps<{ matches: PlayerMatch[] }>()
+const props = defineProps<{ matches: PlayerMatch[]; accountId: number }>()
 const { t } = useI18n()
+const router = useRouter()
+
+const matchLink = (id: number) => ({ name: 'match', params: { matchId: id }, query: { p: String(props.accountId) } })
+
+/** Whole row opens the match; links inside it (date, hero) keep their own target. Keyboard users use the date link. */
+function openRow(e: MouseEvent, id: number) {
+  if ((e.target as HTMLElement).closest('a, button')) return
+  if (window.getSelection()?.toString()) return
+  const to = router.resolve(matchLink(id))
+  if (e.ctrlKey || e.metaKey || e.button === 1) window.open(to.href, '_blank', 'noopener')
+  else router.push(to)
+}
 const maxNw = computed(() => Math.max(0, ...props.matches.map((m) => m.netWorth)) || 1)
 const form = computed(() => [...props.matches].reverse())
 </script>
@@ -45,8 +58,8 @@ const form = computed(() => [...props.matches].reverse())
             </tr>
           </thead>
           <tbody>
-            <tr v-for="m in matches" :key="m.matchId">
-              <td class="x m muted" data-l=""><span class="when">{{ unixDateTime(m.startTime) }}</span></td>
+            <tr v-for="m in matches" :key="m.matchId" class="go" @click="openRow($event, m.matchId)" @auxclick="openRow($event, m.matchId)">
+              <td class="x m muted" data-l=""><RouterLink class="when" :to="matchLink(m.matchId)" :aria-label="t('match.openAt', { when: unixDateTime(m.startTime) })">{{ unixDateTime(m.startTime) }}</RouterLink></td>
               <td><WinLossMark :won="m.won" /></td>
               <th scope="row" class="rh"><HeroName :hero="m.hero" /></th>
               <td class="n">{{ m.kills }} / {{ m.deaths }} / {{ m.assists }}</td>
@@ -65,6 +78,20 @@ const form = computed(() => [...props.matches].reverse())
 </template>
 
 <style scoped>
+.go {
+  cursor: pointer;
+}
+.go:hover > * {
+  background: color-mix(in srgb, var(--brass) 7%, transparent);
+}
+.when {
+  color: var(--brass);
+  text-decoration: none;
+}
+.when:hover {
+  color: var(--brass-hi);
+  text-decoration: underline;
+}
 .form {
   display: flex;
   align-items: center;

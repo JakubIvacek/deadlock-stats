@@ -22,6 +22,7 @@ const files = {
   buildsRecent: () => import('./builds-recent.json').then(unwrap),
   leaderboard: () => import('./leaderboard.json').then(unwrap),
   player: () => import('./player.json').then(unwrap),
+  match: () => import('./match.json').then(unwrap),
 }
 
 interface PlayerFixture {
@@ -64,7 +65,17 @@ async function route(path: string, q: URLSearchParams): Promise<Json | undefined
   }
   const board = /^\/v1\/leaderboard\/(\w+)$/.exec(path)
   if (board) return (await files.leaderboard() as Record<string, Json>)[board[1]]
+  const match = /^\/v1\/matches\/(\d+)\/metadata$/.exec(path)
+  if (match) return matchRoute(Number(match[1]))
   return playerRoute(path, q)
+}
+
+/** One anonymized match stands in for every match of the fixture player's history; other ids are unknown (404). */
+async function matchRoute(matchId: number): Promise<Json | undefined> {
+  const base = (await files.player()) as PlayerFixture
+  if (!base.matchHistory.some((m) => (m as { match_id: number }).match_id === matchId)) return undefined
+  const fixture = (await files.match()) as { match_info: Record<string, unknown> }
+  return { match_info: { ...fixture.match_info, match_id: matchId } }
 }
 
 /** The fixture's own account; any other id gets a deterministic variant so compare shows two different players. */

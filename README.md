@@ -86,6 +86,9 @@ anonymized sample account.
   items are listed by name only. Community builds come as "Recently updated"
   and "All time" lists; open a build to see its sections, items, description
   and in-game build ID.
+- **Match page** (`/matches/:matchId`, opened from a player's match list):
+  both team scoreboards with final items, a souls lead chart over time and an
+  objective timeline; the player you came from is highlighted.
 - **In-game style tooltips**: hover, focus or tap any item or ability for its
   card: cost or cooldown, description with highlighted terms, stats, item
   upgrades, ability upgrade tiers (1, 2 and 5 points) and, in the item tables,

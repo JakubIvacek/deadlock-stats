@@ -15,6 +15,7 @@ import {
   type HomeData,
   type LeaderboardEntry,
   type LeaderboardRegion,
+  type MatchDetail,
   type Patch,
   type PlayerProfile,
   type PlayerSearchResult,
@@ -41,7 +42,8 @@ import { daysSince, isoDateToUnix, sortPatches, statsWindow } from '../utils/pat
 import { rankFromBadge } from '../utils/rank'
 import { parseSearchInput } from '../utils/steamId'
 import { includeStatHeroes, loadAssets } from './assets'
-import { getJson } from './client'
+import { getJson, getJsonTrimmed } from './client'
+import { mapMatch, trimMatch } from './match'
 import {
   avatarOf,
   bestMatchups,
@@ -261,6 +263,21 @@ export async function getPlayerProfile(accountId: number): Promise<PlayerProfile
     degraded: [...new Set(degraded)],
     tracked: ingest ? Boolean(ingest.active || ingest.friend_active || ingest.prioritized) : null,
   }
+}
+
+/** Finished matches never change; ids are positive integers (12 digits max, same as the proxy allowlist). */
+const MAX_MATCH_ID = 999_999_999_999
+const validMatchId = (id: number) => Number.isSafeInteger(id) && id > 0 && id <= MAX_MATCH_ID
+
+/** Match detail with player names. Rejects with ApiError(400) for an invalid id, (404) for an unknown match. */
+export async function getMatch(matchId: number): Promise<MatchDetail> {
+  if (!validMatchId(matchId)) throw new ApiError('Invalid match id', 400)
+  const [assets, raw] = await Promise.all([loadAssets(), getJsonTrimmed(`/v1/matches/${matchId}/metadata`, trimMatch)])
+  if (!raw?.match_info?.players?.length) throw new ApiError('Match has no player data', 404)
+  const degraded: MatchDetail['degraded'] = []
+  const ids = [...new Set(raw.match_info.players.map((p) => p.account_id).filter((id) => id > 0))]
+  const names = await soft(steamProfiles(ids), [], 'names', degraded)
+  return mapMatch(raw, assets, new Map(names.map((p) => [p.account_id, p])), degraded)
 }
 
 /** Search by persona name, account id (32-bit) or SteamID64 / profile URL. */
