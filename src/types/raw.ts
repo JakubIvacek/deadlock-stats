@@ -167,3 +167,65 @@ export interface RawSteamProfile {
   avatarmedium?: string | null
   avatar?: string | null
 }
+
+/** GET /v1/matches/{id}/metadata, only the fields the mapper reads. */
+export interface RawMatchMetadata {
+  match_info: {
+    match_id: number
+    start_time: number
+    duration_s: number
+    winning_team: number
+    game_mode?: number
+    match_mode?: number
+    average_badge_team0?: number | null
+    average_badge_team1?: number | null
+    objectives?: RawMatchObjective[] | null
+    mid_boss?: RawMatchMidBoss[] | null
+    players: RawMatchPlayer[]
+  }
+}
+
+export interface RawMatchObjective {
+  team_objective_id: number
+  /** Owner of the structure. */
+  team: number
+  /** 0 = never destroyed. */
+  destroyed_time_s: number
+}
+
+export interface RawMatchMidBoss {
+  team_killed: number
+  destroyed_time_s: number
+}
+
+export interface RawMatchItem {
+  item_id: number
+  game_time_s: number
+  /** 0 = still owned at the end of the match. */
+  sold_time_s: number
+}
+
+export interface RawMatchStatSnapshot {
+  time_stamp_s: number
+  net_worth: number
+  player_damage?: number
+  player_healing?: number
+}
+
+export interface RawMatchPlayer {
+  account_id: number
+  player_slot: number
+  team: number
+  hero_id: number
+  kills: number
+  deaths: number
+  assists: number
+  net_worth: number
+  last_hits: number
+  denies: number
+  level: number
+  /** Set (> 0) when the player left for good. */
+  abandon_match_time_s?: number | null
+  items?: RawMatchItem[] | null
+  stats?: RawMatchStatSnapshot[] | null
+}

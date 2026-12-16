@@ -308,6 +308,77 @@ export interface PlayerSearchResult {
   avatarUrl: string | null
 }
 
+export interface MatchPlayer {
+  /** 0 for bots / anonymous slots (no profile link). */
+  accountId: number
+  /** player_slot: unique within a match, unlike accountId (bots share 0). */
+  slot: number
+  /** Persona name, "#<id>" when the lookup failed or the profile is private, "" when accountId is 0. */
+  name: string
+  avatarUrl: string | null
+  team: number
+  hero: Hero | null
+  heroId: number
+  kills: number
+  deaths: number
+  assists: number
+  netWorth: number
+  lastHits: number
+  denies: number
+  level: number
+  /** player_damage of the last stats snapshot; null when the player has no snapshots. */
+  damage: number | null
+  /** player_healing of the last stats snapshot (verified: self_healing + teammate_healing); null without snapshots. */
+  healing: number | null
+  /** abandon_match_time_s when the player left for good, else null. */
+  abandonedS: number | null
+  /** Items still owned at the end (sold_time_s === 0), shop items only. */
+  items: Item[]
+}
+
+export interface MatchTeam {
+  team: number
+  won: boolean
+  kills: number
+  netWorth: number
+  players: MatchPlayer[]
+}
+
+/** Souls lead of team 0 over team 1 at a time (negative = team 1 ahead). */
+export interface SoulsPoint {
+  timeS: number
+  lead: number
+}
+
+/** Structure kinds from the protobuf ECitadelTeamObjective; 'objective' is an id outside that enum. */
+export type MatchEventKind = 'midBoss' | 'guardian' | 'walker' | 'baseGuardian' | 'shrine' | 'patronPhase1' | 'patron' | 'objective'
+
+export interface MatchEvent {
+  timeS: number
+  kind: MatchEventKind
+  /** The team that scored the event (destroyed the structure / killed the boss). */
+  team: number
+  /** Raw objective id, for the generic label. */
+  objectiveId: number | null
+}
+
+export type MatchModeKey = 'ranked' | 'unranked' | 'private' | 'coop' | 'streetBrawl' | 'other'
+
+export interface MatchDetail {
+  matchId: number
+  startTime: number
+  durationS: number
+  winningTeam: number
+  mode: MatchModeKey
+  /** Per team 0 / 1; null when the API gives no average badge. */
+  averageRank: [Rank | null, Rank | null]
+  /** Ordered team 0, team 1. */
+  teams: [MatchTeam, MatchTeam]
+  souls: SoulsPoint[]
+  events: MatchEvent[]
+  degraded: 'names'[]
+}
+
 /** Thrown by src/api for any failed request. `retryAfterS` set on 429/503/504. */
 export class ApiError extends Error {
   readonly status: number

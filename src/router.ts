@@ -16,6 +16,7 @@ export const router = createRouter({
     { path: '/players', name: 'players', component: () => import('./views/PlayersView.vue') },
     { path: '/compare', name: 'compare', component: () => import('./views/CompareView.vue') },
     { path: '/players/:accountId', name: 'player', component: () => import('./views/PlayerView.vue') },
+    { path: '/matches/:matchId', name: 'match', component: () => import('./views/MatchView.vue') },
     { path: '/search', name: 'search', component: () => import('./views/SearchView.vue') },
     { path: '/terms', name: 'terms', component: () => import('./views/TermsView.vue') },
     { path: '/privacy', name: 'privacy', component: () => import('./views/PrivacyView.vue') },

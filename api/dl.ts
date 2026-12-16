@@ -11,11 +11,14 @@ const TIMEOUT_MS = 25_000
 
 const META_TTL_S = 15 * 60
 const ASSET_TTL_S = 24 * 60 * 60
+/** A finished match never changes. */
+const MATCH_TTL_S = 7 * 24 * 60 * 60
 const STALE_S = 60 * 60
 const STALE_IF_ERROR_S = 24 * 60 * 60
 
 const ROUTES: readonly { pattern: RegExp; ttl: number }[] = [
   { pattern: /^\/v1\/assets\/(heroes|items|ranks)$/, ttl: ASSET_TTL_S },
+  { pattern: /^\/v1\/matches\/\d{1,12}\/metadata$/, ttl: MATCH_TTL_S },
   { pattern: /^\/v[12]\/patches$/, ttl: META_TTL_S },
   { pattern: /^\/v1\/builds$/, ttl: META_TTL_S },
   { pattern: /^\/v1\/leaderboard\/(Europe|NAmerica|SAmerica|Asia|Oceania)$/, ttl: META_TTL_S },
