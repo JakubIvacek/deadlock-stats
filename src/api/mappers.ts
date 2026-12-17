@@ -9,6 +9,7 @@ import type {
   HeroPageData,
   HeroPairStat,
   ItemStat,
+  MatchQueue,
   LeaderboardEntry,
   PlayerHeroStat,
   PlayerMatch,
@@ -261,6 +262,17 @@ export function mapBuilds(raw: readonly RawBuildEntry[], assets: Assets): Commun
 
 // --- players ---
 
+const RANKED_MODE = 4
+const UNRANKED_MODE = 1
+const NORMAL_GAME = 1
+
+function queueOf(m: RawMatch): MatchQueue {
+  if (m.game_mode !== undefined && m.game_mode !== NORMAL_GAME) return 'other'
+  if (m.match_mode === RANKED_MODE) return 'ranked'
+  if (m.match_mode === UNRANKED_MODE) return 'unranked'
+  return 'other'
+}
+
 export function mapMatches(raw: readonly RawMatch[], assets: Assets): PlayerMatch[] {
   return [...raw]
     .sort((a, b) => b.start_time - a.start_time)
@@ -280,6 +292,7 @@ export function mapMatches(raw: readonly RawMatch[], assets: Assets): PlayerMatc
         durationS: m.match_duration_s,
         won: m.match_result === m.player_team,
         rank: rankFromBadge(m.ranked_display_badge, assets.ranks),
+        queue: queueOf(m),
       }]
     })
 }

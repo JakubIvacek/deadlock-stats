@@ -132,6 +132,10 @@ export interface RawMatch {
   match_duration_s: number
   match_result: number
   ranked_display_badge: number | null
+  /** 1 unranked, 4 ranked; other values are lobbies, bots and tests. */
+  match_mode?: number
+  /** 1 normal, 4 Street Brawl. */
+  game_mode?: number
 }
 
 export interface RawPlayerHeroStat {
