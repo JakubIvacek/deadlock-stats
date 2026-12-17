@@ -115,7 +115,13 @@ async function playerRoute(path: string, q: URLSearchParams): Promise<Json | und
   if (!m) return undefined
   const player = variantOf(base, Number(m[1]))
   switch (m[2]) {
-    case 'match-history': return player.matchHistory
+    // The snapshot predates match_mode; ranked badge present means ranked, the rest unranked.
+    case 'match-history':
+      return (player.matchHistory as Record<string, unknown>[]).map((h) => ({
+        game_mode: 1,
+        match_mode: h.ranked_display_badge ? 4 : 1,
+        ...h,
+      }))
     case 'rank': return player.rank
     case 'mate-stats': return player.mates
     default: return player.ingest

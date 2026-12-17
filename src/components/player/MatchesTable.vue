@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, toRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { PlayerMatch } from '../../types/deadlock'
+import { useMatchFilters } from '../../composables/useMatchFilters'
 import { duration, kda, num, unixDateTime } from '../../utils/format'
 import BarValue from '../BarValue.vue'
 import EmptyState from '../EmptyState.vue'
@@ -11,6 +12,7 @@ import Panel from '../Panel.vue'
 import PickBar from '../PickBar.vue'
 import RankBadge from '../RankBadge.vue'
 import WinLossMark from '../WinLossMark.vue'
+import MatchFilters from './MatchFilters.vue'
 
 const props = defineProps<{ matches: PlayerMatch[]; accountId: number }>()
 const { t } = useI18n()
@@ -30,21 +32,29 @@ const PAGE_SIZE = 20
 const FORM_N = 20
 const route = useRoute()
 const root = ref<HTMLElement | null>(null)
-const pageCount = computed(() => Math.max(1, Math.ceil(props.matches.length / PAGE_SIZE)))
+const filters = useMatchFilters(toRef(props, 'matches'))
+const list = filters.filtered
+const pageCount = computed(() => Math.max(1, Math.ceil(list.value.length / PAGE_SIZE)))
 /** Current page from ?page=N; anything invalid or out of range falls back to 1. */
 const page = computed(() => {
   const n = Number(route.query.page)
   return Number.isInteger(n) && n >= 1 && n <= pageCount.value ? n : 1
 })
 const first = computed(() => (page.value - 1) * PAGE_SIZE)
-const visible = computed(() => props.matches.slice(first.value, first.value + PAGE_SIZE))
+const visible = computed(() => list.value.slice(first.value, first.value + PAGE_SIZE))
 const maxNw = computed(() => Math.max(0, ...visible.value.map((m) => m.netWorth)) || 1)
 const form = computed(() => props.matches.slice(0, FORM_N).reverse())
-const heading = computed(() =>
-  pageCount.value > 1
-    ? t('player.range', { from: first.value + 1, to: first.value + visible.value.length, total: num(props.matches.length) })
-    : t('player.lastN', { n: visible.value.length }),
-)
+const heading = computed(() => {
+  const total = num(list.value.length)
+  if (filters.active.value) {
+    return list.value.length
+      ? t('player.rangeFiltered', { from: first.value + 1, to: first.value + visible.value.length, total })
+      : t('player.noneFiltered')
+  }
+  return pageCount.value > 1
+    ? t('player.range', { from: first.value + 1, to: first.value + visible.value.length, total })
+    : t('player.lastN', { n: visible.value.length })
+})
 /** 1 … p-1 p p+1 … last; null marks a gap. */
 const pages = computed<(number | null)[]>(() => {
   const last = pageCount.value
@@ -73,7 +83,20 @@ function goTo(n: number) {
           <li v-for="m in form" :key="m.matchId"><WinLossMark :won="m.won" /></li>
         </ol>
       </div>
-      <div class="wide">
+      <MatchFilters
+        :mode="filters.mode.value"
+        :result="filters.result.value"
+        :hero="filters.hero.value"
+        :hero-options="filters.heroOptions.value"
+        :show-mode="filters.hasQueues.value"
+        :active="filters.active.value"
+        @set="filters.set"
+        @clear="filters.clear"
+      />
+      <div v-if="!list.length" class="none">
+        <EmptyState :title="t('player.filter.emptyTitle')" :body="t('player.filter.emptyBody')" />
+      </div>
+      <div v-else class="wide">
         <table class="t rt" style="min-width: 800px">
           <caption class="sr">{{ heading }}</caption>
           <thead>
@@ -205,6 +228,9 @@ function goTo(n: number) {
   .pager {
     justify-content: space-between;
   }
+}
+.none {
+  padding-bottom: 16px;
 }
 ol {
   list-style: none;

@@ -265,7 +265,11 @@ export interface PlayerMatch {
   won: boolean
   /** Decoded from ranked_display_badge; null when absent. */
   rank: Rank | null
+  queue: MatchQueue
 }
+
+/** Ranked and unranked are normal-mode matchmaking; everything else (Street Brawl, lobbies, bots) is "other". */
+export type MatchQueue = 'ranked' | 'unranked' | 'other'
 
 export interface PlayerHeroStat {
   hero: Hero
