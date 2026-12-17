@@ -40,7 +40,6 @@ const LEADERBOARD_SHOWN = 10
 /** Most entries the full leaderboard page lists. */
 export const LEADERBOARD_MAX = 100
 const TOP_TEAMMATES = 8
-const MAX_MATCHES = 50
 
 const ratio = (a: number, b: number) => (b > 0 ? a / b : 0)
 
@@ -265,7 +264,6 @@ export function mapBuilds(raw: readonly RawBuildEntry[], assets: Assets): Commun
 export function mapMatches(raw: readonly RawMatch[], assets: Assets): PlayerMatch[] {
   return [...raw]
     .sort((a, b) => b.start_time - a.start_time)
-    .slice(0, MAX_MATCHES)
     .flatMap((m) => {
       const hero = assets.heroById.get(m.hero_id)
       if (!hero) return []

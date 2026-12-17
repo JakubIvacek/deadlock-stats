@@ -104,7 +104,7 @@ const rankFromMatch = computed(() => !!data.value?.degraded.includes('rank') && 
       <div class="cols">
         <div class="grow">
           <SectionHead id="m-h" :title="t('player.matches')">
-            <MatchesTable :matches="recent" :account-id="data.accountId" />
+            <MatchesTable :matches="data.matches" :account-id="data.accountId" />
           </SectionHead>
         </div>
         <div class="rail stack">

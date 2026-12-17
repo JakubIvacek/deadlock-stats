@@ -3,8 +3,10 @@ import { createRouter, createWebHistory } from 'vue-router'
 /** Route map (owned by the UI coder; paths are part of the contract). */
 export const router = createRouter({
   history: createWebHistory(),
-  scrollBehavior: (to, _from, saved) => {
+  scrollBehavior: (to, from, saved) => {
     if (saved) return saved
+    // Query-only changes (e.g. ?page=N) keep the scroll position; the view handles it.
+    if (to.path === from.path && to.hash === from.hash) return false
     if (to.hash) return { el: to.hash, top: 12 }
     return { top: 0 }
   },
