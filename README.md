@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.2.0-2b2e33?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.3.0-2b2e33?style=flat-square">
   <img alt="Vue 3" src="https://img.shields.io/badge/Vue-3-42b883?style=flat-square&logo=vuedotjs&logoColor=white">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
@@ -96,8 +96,8 @@ anonymized sample account.
 - **Leaderboard** (`/leaderboard`): top 100 for Europe, North America, South
   America, Asia and Oceania, with each player's top heroes. Names are the public
   display names the API returns, shown as given.
-- **Player profile** (`/players/:accountId`): rank, recent matches with form,
-  per-hero stats, frequent teammates and whether the account is tracked.
+- **Player profile** (`/players/:accountId`): rank, form over the last 20,
+  the full match history in pages of 20 (`?page=N`), per-hero stats, frequent teammates and whether the account is tracked.
   Search by name, account ID, SteamID64 or profile URL.
 - **Players** (`/players`): search, favorites (star a profile) and the last 8
   profiles you viewed, kept in this browser only. Pick two and open
